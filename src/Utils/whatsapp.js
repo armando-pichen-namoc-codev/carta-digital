@@ -1,0 +1,51 @@
+import { INFO_LOCAL } from "../data/menuData";
+export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
+  if (!Array.isArray(carrito) || carrito.length === 0) return;
+
+  const listaPlatos = carrito
+    .map((item) => {
+      const esBebida = item.categoria === "Bebidas";
+      const detalleSalsa =
+        !esBebida && item.salsa?.precio > 0
+          ? `\n   🥣 Salsa extra: ${item.salsa.nombre}`
+          : "";
+      const detalleOpciones = esBebida
+        ? ""
+        : `\n   🌶️ Picante: ${item.picante}${detalleSalsa}`;
+      const detalleNota = item.nota ? `\n   📝 _Nota: ${item.nota}_` : "";
+      const subtotalItem = (
+        Number(item.precioUnitario) * Number(item.cantidad)
+      ).toFixed(2);
+
+      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}\n   💵 Subtotal: S/ ${subtotalItem}${detalleNota}`;
+    })
+    .join("\n");
+  let bloqueEntrega = "";
+  if (datosEntrega?.tipo === "Mesa") {
+    bloqueEntrega = `🪑 *Modalidad:* En Mesa (Mesa #${datosEntrega.referencia || "Sin número"})`;
+  } else if (datosEntrega?.tipo === "Delivery") {
+    bloqueEntrega = `🛵 *Modalidad:* Delivery\n📍 *Dirección:* ${datosEntrega.referencia || "Por confirmar"}`;
+  } else {
+    bloqueEntrega = `🛍️ *Modalidad:* Para Recoger en local`;
+  }
+  const mensaje = [
+    `🏮 *NUEVO PEDIDO — ${INFO_LOCAL.nombre.toUpperCase()}*`,
+    `--------------------------------`,
+    datosEntrega?.nombreCliente
+      ? `👤 *Cliente:* ${datosEntrega.nombreCliente}`
+      : null,
+    bloqueEntrega,
+    `💳 *Método de pago:* ${datosEntrega?.metodoPago || "Por confirmar"}`,
+    `--------------------------------`,
+    `🧾 *DETALLE DEL PEDIDO:*`,
+    listaPlatos,
+    `--------------------------------`,
+    `💰 *TOTAL A PAGAR: S/ ${Number(total).toFixed(2)}*`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const telefono = String(INFO_LOCAL.telefonoWhatsApp).replace(/\D/g, "");
+  const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}

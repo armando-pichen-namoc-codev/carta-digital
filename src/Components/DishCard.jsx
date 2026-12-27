@@ -1,0 +1,449 @@
+import { useState } from "react";
+import {
+  Plus,
+  Flame,
+  Minus,
+  ShoppingBag,
+  ChevronDown,
+  ChevronUp,
+  Snowflake,
+  Sparkles,
+} from "lucide-react";
+import { NIVELES_PICANTE, SALSAS_EXTRA } from "../data/menuData";
+
+function PersonalizacionPlato({
+  plato,
+  onAddToCart,
+  onUpdateCartItem,
+  itemEnEdicion,
+  onClose,
+}) {
+  const esBebida = plato.categoria === "Bebidas";
+  const [indicePicante, setIndicePicante] = useState(() => {
+    const indice = NIVELES_PICANTE.indexOf(itemEnEdicion?.picante);
+    return indice >= 0 ? indice : 0;
+  });
+  const [salsa, setSalsa] = useState(
+    () =>
+      SALSAS_EXTRA.find((opcion) => opcion.id === itemEnEdicion?.salsa?.id) ||
+      SALSAS_EXTRA[0]
+  );
+  const [nota, setNota] = useState(itemEnEdicion?.nota || "");
+  const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
+
+  const picante = NIVELES_PICANTE[indicePicante];
+  const salsaAplicada = esBebida ? SALSAS_EXTRA[0] : salsa;
+  const precioUnitario = plato.precio + salsaAplicada.precio;
+  const subtotal = precioUnitario * cantidad;
+
+  const handleAgregar = () => {
+    const item = {
+      cartItemId: esBebida
+        ? `${plato.id}-bebida-${nota.trim()}`
+        : `${plato.id}-${picante}-${salsaAplicada.id}-${nota.trim()}`,
+      platoId: plato.id,
+      categoria: plato.categoria,
+      nombre: plato.nombre,
+      imagen: plato.imagen,
+      picante: esBebida ? null : picante,
+      salsa: esBebida ? null : salsaAplicada,
+      nota: nota.trim(),
+      precioUnitario,
+      cantidad,
+    };
+
+    if (itemEnEdicion) {
+      onUpdateCartItem(itemEnEdicion.cartItemId, item);
+    } else {
+      onAddToCart(item);
+    }
+
+    onClose();
+  };
+
+  return (
+    <div
+      className={`soft-reveal grid w-full ${
+        esBebida
+          ? "mt-3 grid-cols-1 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3"
+          : "mt-4 gap-x-5 gap-y-4 border-t border-zinc-800 pt-4 sm:grid-cols-2 xl:mt-0 xl:rounded-2xl xl:border xl:border-zinc-800/80 xl:bg-zinc-900/75 xl:p-4"
+      }`}
+    >
+      <fieldset className="min-w-0" hidden={esBebida}>
+        <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <Flame aria-hidden="true" className="h-3.5 w-3.5 text-red-500" />
+          Nivel de picante
+        </legend>
+        <div className="grid grid-cols-3 gap-2">
+          {NIVELES_PICANTE.map((nivel, index) => {
+            const seleccionado = indicePicante === index;
+            const intensidad = index === 0 ? 0 : index === 1 ? 1 : 3;
+            const colorIcono =
+              index === 0
+                ? "text-zinc-500"
+                : index === 1
+                  ? "text-amber-400"
+                  : "text-red-500";
+
+            return (
+              <button
+                key={nivel}
+                type="button"
+                aria-pressed={seleccionado}
+                aria-label={`${nivel}, nivel ${intensidad} de 3`}
+                onClick={() => setIndicePicante(index)}
+                className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors duration-200 ease-out ${
+                  seleccionado
+                    ? "border-red-500 bg-red-600/15 text-white"
+                    : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
+                }`}
+              >
+                <span className={`flex h-4 items-center gap-0.5 ${colorIcono}`}>
+                  {index === 0 ? (
+                    <Snowflake aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : (
+                    Array.from({ length: index }).map((_, flameIndex) => (
+                      <Flame
+                        key={flameIndex}
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                      />
+                    ))
+                  )}
+                </span>
+                <span>{nivel}</span>
+                <span
+                  aria-hidden="true"
+                  className="flex items-center gap-1"
+                >
+                  {Array.from({ length: 3 }).map((_, segmentIndex) => (
+                    <span
+                      key={segmentIndex}
+                      className={`h-1 w-3 rounded-full ${
+                        segmentIndex < intensidad
+                          ? index === 1
+                            ? "bg-amber-400"
+                            : "bg-red-600"
+                          : "bg-zinc-800"
+                      }`}
+                    />
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3">
+          <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
+            <label
+              htmlFor={`nivel-picante-${plato.id}`}
+              className="font-semibold text-zinc-400"
+            >
+              Intensidad
+            </label>
+            <output
+              htmlFor={`nivel-picante-${plato.id}`}
+              className="truncate font-semibold text-white"
+            >
+              {picante}
+            </output>
+          </div>
+          <input
+            id={`nivel-picante-${plato.id}`}
+            type="range"
+            min="0"
+            max={NIVELES_PICANTE.length - 1}
+            step="1"
+            value={indicePicante}
+            aria-valuetext={picante}
+            onChange={(event) => setIndicePicante(Number(event.target.value))}
+            style={{
+              "--spice-progress": `${(indicePicante / (NIVELES_PICANTE.length - 1)) * 100}%`,
+            }}
+            className="spice-range"
+          />
+          <div
+            aria-hidden="true"
+            className="mt-1 flex justify-between text-[10px] text-zinc-500"
+          >
+            <span>Sin ají</span>
+            <span>Suave</span>
+            <span>Bien picante</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0" hidden={esBebida}>
+        <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <Sparkles
+            aria-hidden="true"
+            className="h-3.5 w-3.5 text-amber-400"
+          />
+          Salsa extra
+        </legend>
+        <div className="grid grid-cols-2 gap-2">
+          {SALSAS_EXTRA.map((opcion) => {
+            const seleccionada = salsa.id === opcion.id;
+            return (
+              <button
+                key={opcion.id}
+                type="button"
+                aria-pressed={seleccionada}
+                onClick={() => setSalsa(opcion)}
+                className={`flex min-h-14 flex-col items-start justify-center rounded-xl border px-2.5 py-2 text-left text-xs leading-tight transition-colors duration-200 ease-out sm:text-sm ${
+                  seleccionada
+                    ? "border-orange-500 bg-orange-500/10 font-semibold text-white"
+                    : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-orange-500/50"
+                }`}
+              >
+                <span>{opcion.nombre}</span>
+                <span className="mt-1 text-[10px] font-bold text-amber-400 sm:text-xs">
+                  {opcion.precio === 0
+                    ? "Gratis"
+                    : `+ S/ ${opcion.precio.toFixed(2)}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <details className={`min-w-0 ${esBebida ? "" : "sm:col-span-2"}`}>
+        <summary className="cursor-pointer list-none text-xs font-semibold text-zinc-400 transition-colors duration-200 ease-out hover:text-white [&::-webkit-details-marker]:hidden">
+          <span>
+            + Agregar indicaciones para {esBebida ? "la bebida" : "cocina"}
+          </span>
+          <span className="ml-1 font-normal text-zinc-500">(opcional)</span>
+        </summary>
+        <textarea
+          value={nota}
+          onChange={(event) => setNota(event.target.value)}
+          rows={2}
+          maxLength={180}
+          placeholder={
+            esBebida
+              ? "Ej.: poco hielo, sin azúcar..."
+              : "Ej.: retirar cebolla china, salsa aparte..."
+          }
+          aria-label="Indicaciones para cocina"
+          className="mt-2 w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white outline-none transition placeholder:text-zinc-500 focus:border-orange-500 sm:text-sm"
+        />
+      </details>
+
+      <div
+        className={`flex min-w-0 items-center justify-between gap-3 ${
+          esBebida ? "" : "sm:col-span-2"
+        }`}
+      >
+        <div className="flex items-center rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+          <button
+            type="button"
+            onClick={() => setCantidad((actual) => Math.max(1, actual - 1))}
+            aria-label={`Quitar una unidad de ${plato.nombre}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <span className="w-8 text-center text-sm font-bold text-white">
+            {cantidad}
+          </span>
+          <button
+            type="button"
+            onClick={() => setCantidad((actual) => actual + 1)}
+            aria-label={`Agregar una unidad de ${plato.nombre}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAgregar}
+          className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500 sm:text-sm"
+        >
+          <ShoppingBag className="h-4 w-4 shrink-0" />
+          <span className="truncate">
+            {itemEnEdicion ? "Guardar cambios" : "Agregar"}
+          </span>
+          <span className="shrink-0 text-amber-400">
+            S/ {subtotal.toFixed(2)}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function DishCard({
+  plato,
+  isExpanded,
+  onToggle,
+  onAddToCart,
+  onUpdateCartItem,
+  itemEnEdicion,
+}) {
+  const esBebida = plato.categoria === "Bebidas";
+  const [cantidadBebida, setCantidadBebida] = useState(
+    itemEnEdicion?.cantidad || 1
+  );
+  const tarjetaExpandida = !esBebida && isExpanded;
+
+  const agregarBebida = () => {
+    const item = {
+      cartItemId: `${plato.id}-bebida`,
+      platoId: plato.id,
+      categoria: plato.categoria,
+      nombre: plato.nombre,
+      imagen: plato.imagen,
+      picante: null,
+      salsa: null,
+      nota: "",
+      precioUnitario: plato.precio,
+      cantidad: cantidadBebida,
+    };
+
+    if (itemEnEdicion) {
+      onUpdateCartItem(itemEnEdicion.cartItemId, item);
+      onToggle();
+    } else {
+      onAddToCart(item);
+      setCantidadBebida(1);
+    }
+  };
+
+  return (
+    <article
+      id={`plato-${plato.id}`}
+      className={`group self-start rounded-[1.4rem] border bg-zinc-900 p-3.5 shadow-lg shadow-black/10 transition-colors duration-300 ease-out hover:bg-zinc-800 sm:p-4 ${
+        tarjetaExpandida
+          ? "scroll-mt-40 border-orange-500/60 xl:col-span-2 xl:grid xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-6"
+          : "border-zinc-800 hover:border-orange-500/40"
+      }`}
+    >
+      <div
+        className={`flex min-w-0 items-start gap-3.5 sm:gap-4 ${
+          tarjetaExpandida ? "flex-col" : ""
+        }`}
+      >
+        <div
+          className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 ring-1 ring-white/5 ${
+            tarjetaExpandida
+              ? "aspect-[16/9] w-full xl:aspect-[16/10]"
+              : "h-28 w-28 sm:h-32 sm:w-32"
+          }`}
+        >
+          <img
+            src={plato.imagen}
+            alt={plato.nombre}
+            loading="lazy"
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col justify-between">
+          <div>
+            {plato.etiqueta && (
+              <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                <Flame className="h-3 w-3 fill-amber-400" />
+                {plato.etiqueta}
+              </span>
+            )}
+            {plato.etiquetaExtra && (
+              <span className="mb-1.5 ml-1 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                {plato.etiquetaExtra}
+              </span>
+            )}
+            <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-amber-400 sm:text-base">
+              {plato.nombre}
+            </h2>
+            <p
+              className={`mt-1 text-xs leading-relaxed text-zinc-400 ${
+                tarjetaExpandida ? "" : "line-clamp-2"
+              }`}
+            >
+              {plato.descripcion}
+            </p>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-zinc-800/60 pt-2">
+            <span className="text-base font-extrabold text-amber-400 sm:text-lg">
+              S/ {plato.precio.toFixed(2)}
+            </span>
+            {!esBebida && (
+              <button
+                type="button"
+                onClick={onToggle}
+                aria-expanded={tarjetaExpandida}
+                aria-controls={`personalizar-plato-${plato.id}`}
+                className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+              >
+                {tarjetaExpandida ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+                <span>{tarjetaExpandida ? "Cerrar" : "Personalizar"}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {esBebida && (
+        <div className="mt-3 flex items-center gap-3">
+          <div className="flex shrink-0 items-center rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+            <button
+              type="button"
+              onClick={() =>
+                setCantidadBebida((actual) => Math.max(1, actual - 1))
+              }
+              aria-label={`Quitar una unidad de ${plato.nombre}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="w-8 text-center text-sm font-bold text-white">
+              {cantidadBebida}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCantidadBebida((actual) => actual + 1)}
+              aria-label={`Agregar una unidad de ${plato.nombre}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={agregarBebida}
+            aria-label={`${itemEnEdicion ? "Guardar cambios de" : "Agregar"} ${plato.nombre}`}
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors hover:bg-red-500 sm:text-sm"
+          >
+            <ShoppingBag aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="truncate">
+              {itemEnEdicion ? "Guardar" : "Agregar"}
+            </span>
+            <span className="shrink-0 text-amber-400">
+              S/ {(plato.precio * cantidadBebida).toFixed(2)}
+            </span>
+          </button>
+        </div>
+      )}
+
+      <div id={`personalizar-plato-${plato.id}`} className="min-w-0">
+        {tarjetaExpandida && (
+          <PersonalizacionPlato
+            key={`${plato.id}-${itemEnEdicion?.cartItemId || "nuevo"}`}
+            plato={plato}
+            onAddToCart={onAddToCart}
+            onUpdateCartItem={onUpdateCartItem}
+            itemEnEdicion={itemEnEdicion}
+            onClose={onToggle}
+          />
+        )}
+      </div>
+    </article>
+  );
+}
