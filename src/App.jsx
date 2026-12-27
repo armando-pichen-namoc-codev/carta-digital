@@ -6,7 +6,21 @@ import DishSearch from "./Components/DishSearch";
 import DishCard from "./Components/DishCard";
 import CartBar from "./Components/CartBar";
 import CartDrawer from "./Components/CartDrawer";
-import { normalizarTextoBusqueda } from "./Utils/search";
+import {
+  coincideTextoBusqueda,
+  normalizarTextoBusqueda,
+  obtenerTerminosBusqueda,
+} from "./Utils/search";
+
+function puntuarCoincidencia(plato, terminos) {
+  const nombre = normalizarTextoBusqueda(plato.nombre);
+  const consulta = terminos.join(" ");
+
+  if (nombre === consulta) return 0;
+  if (nombre.startsWith(consulta)) return 1;
+  if (terminos.every((termino) => nombre.includes(termino))) return 2;
+  return 3;
+}
 
 export default function App() {
   const [busqueda, setBusqueda] = useState("");
@@ -18,25 +32,54 @@ export default function App() {
   const [itemEnEdicion, setItemEnEdicion] = useState(null);
   const [filtrosAntesDeEditar, setFiltrosAntesDeEditar] = useState(null);
 
+  const terminosBusqueda = useMemo(
+    () => obtenerTerminosBusqueda(busqueda),
+    [busqueda]
+  );
+  const hayBusqueda = terminosBusqueda.length > 0;
+
   const platosPorTexto = useMemo(() => {
-    const texto = normalizarTextoBusqueda(busqueda);
-    if (!texto) return PLATOS;
+    if (!hayBusqueda) return PLATOS;
 
     return PLATOS.filter((plato) =>
-      [plato.nombre, plato.descripcion, plato.categoria, plato.etiqueta || ""]
-        .map(normalizarTextoBusqueda)
-        .some((campo) => campo.includes(texto))
+      coincideTextoBusqueda(
+        [
+          plato.nombre,
+          plato.descripcion,
+          plato.categoria,
+          plato.etiqueta || "",
+        ].join(" "),
+        terminosBusqueda
+      )
+    ).sort(
+      (a, b) =>
+        puntuarCoincidencia(a, terminosBusqueda) -
+          puntuarCoincidencia(b, terminosBusqueda) || a.id - b.id
     );
-  }, [busqueda]);
+  }, [hayBusqueda, terminosBusqueda]);
 
-  const platosFiltrados = useMemo(
-    () =>
-      platosPorTexto.filter(
-        (plato) =>
-          categoriaActiva === "Todos" || plato.categoria === categoriaActiva
-      ),
-    [categoriaActiva, platosPorTexto]
-  );
+  const platosFiltrados = useMemo(() => {
+    // Mientras hay una búsqueda activa se muestra en todo el menú,
+    // sin ocultar resultados por la categoría seleccionada.
+    if (hayBusqueda) return platosPorTexto;
+
+    return platosPorTexto.filter(
+      (plato) =>
+        categoriaActiva === "Todos" || plato.categoria === categoriaActiva
+    );
+  }, [categoriaActiva, hayBusqueda, platosPorTexto]);
+
+  const actualizarBusqueda = (texto) => {
+    setBusqueda(texto);
+    if (texto.trim() && categoriaActiva !== "Todos") {
+      setCategoriaActiva("Todos");
+    }
+  };
+
+  const seleccionarCategoria = (categoria) => {
+    setCategoriaActiva(categoria);
+    if (busqueda) setBusqueda("");
+  };
 
   const agregarAlCarrito = (nuevoItem) => {
     setCarrito((prev) => {
@@ -148,7 +191,7 @@ export default function App() {
     <div className="min-h-screen bg-zinc-950 pb-28 text-white lg:pb-8">
       <Header
         categoriaActiva={categoriaActiva}
-        setCategoriaActiva={setCategoriaActiva}
+        setCategoriaActiva={seleccionarCategoria}
       />
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -170,8 +213,9 @@ export default function App() {
 
           <DishSearch
             busqueda={busqueda}
-            setBusqueda={setBusqueda}
-            sugerencias={busqueda.trim() ? platosPorTexto.slice(0, 5) : []}
+            setBusqueda={actualizarBusqueda}
+            sugerencias={hayBusqueda ? platosPorTexto.slice(0, 6) : []}
+            totalResultados={platosPorTexto.length}
             onSelectPlato={seleccionarSugerencia}
             onQuickSearch={(texto) => {
               setCategoriaActiva("Todos");
@@ -181,7 +225,11 @@ export default function App() {
 
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-bold text-zinc-200 sm:text-lg">
-              {categoriaActiva === "Todos" ? "Nuestra Carta" : categoriaActiva}
+              {hayBusqueda
+                ? `Resultados para “${busqueda.trim()}”`
+                : categoriaActiva === "Todos"
+                  ? "Nuestra Carta"
+                  : categoriaActiva}
             </h2>
             <span className="text-xs text-zinc-500">
               {platosFiltrados.length}{" "}

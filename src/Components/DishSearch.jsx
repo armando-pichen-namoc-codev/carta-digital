@@ -2,16 +2,18 @@ import { useState } from "react";
 import { Search, X } from "lucide-react";
 
 const BUSQUEDAS_RAPIDAS = [
-  { etiqueta: "Makis", texto: "maki" },
   { etiqueta: "Chaufa", texto: "chaufa" },
-  { etiqueta: "Gyozas", texto: "gyoza" },
-  { etiqueta: "Más pedidos", texto: "Top Ventas" },
+  { etiqueta: "Alitas", texto: "alitas" },
+  { etiqueta: "Pollo a la brasa", texto: "pollo a la brasa" },
+  { etiqueta: "Lomo saltado", texto: "lomo saltado" },
+  { etiqueta: "Chicha morada", texto: "chicha morada" },
 ];
 
 export default function DishSearch({
   busqueda,
   setBusqueda,
   sugerencias,
+  totalResultados = sugerencias.length,
   onSelectPlato,
   onQuickSearch,
 }) {
@@ -36,6 +38,9 @@ export default function DishSearch({
           id="buscar-platos"
           type="text"
           aria-label="Buscar platos"
+          autoComplete="off"
+          enterKeyHint="search"
+          spellCheck={false}
           value={busqueda}
           onChange={(event) => {
             setBusqueda(event.target.value);
@@ -60,13 +65,16 @@ export default function DishSearch({
           aria-autocomplete="list"
           aria-expanded={Boolean(busqueda.trim()) && !sugerenciasDescartadas}
           aria-controls="sugerencias-busqueda"
-          placeholder="Busca makis, chaufa, gyozas..."
+          placeholder="Busca chaufa, alitas, lomo saltado..."
           className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 py-4 pl-12 pr-12 text-sm text-white shadow-lg shadow-black/10 transition placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 sm:text-base"
         />
         {busqueda && (
           <button
             type="button"
-            onClick={() => setBusqueda("")}
+            onClick={() => {
+              setBusqueda("");
+              setSugerenciasDescartadas(false);
+            }}
             aria-label="Limpiar búsqueda"
             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
           >
@@ -87,9 +95,12 @@ export default function DishSearch({
               >
                 <li
                   role="presentation"
-                  className="px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500"
+                  className="flex items-center justify-between px-2 pb-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500"
                 >
-                  Resultados
+                  <span>Resultados</span>
+                  <span className="normal-case tracking-normal text-zinc-500">
+                    {sugerencias.length} de {totalResultados}
+                  </span>
                 </li>
                 {sugerencias.map((plato) => (
                   <li key={plato.id} role="presentation">
@@ -122,21 +133,33 @@ export default function DishSearch({
                 ))}
               </ul>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <p className="text-sm text-zinc-400">
-                  No hay coincidencias. Prueba los más pedidos:
+              <div className="p-4">
+                <p className="text-sm text-zinc-300">
+                  No encontramos platos para{" "}
+                  <span className="font-semibold text-white">
+                    “{busqueda.trim()}”
+                  </span>
+                  .
                 </p>
-                <button
-                  type="button"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    onQuickSearch("Top Ventas");
-                    setSugerenciasDescartadas(false);
-                  }}
-                  className="cursor-pointer rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-400 transition hover:bg-amber-400/20"
-                >
-                  Más pedidos
-                </button>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Prueba buscando por:
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {BUSQUEDAS_RAPIDAS.map((atajo) => (
+                    <button
+                      key={atajo.etiqueta}
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        onQuickSearch(atajo.texto);
+                        setSugerenciasDescartadas(false);
+                      }}
+                      className="cursor-pointer rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-xs font-semibold text-amber-400 transition hover:bg-amber-400/20"
+                    >
+                      {atajo.etiqueta}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
