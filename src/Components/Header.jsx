@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, UtensilsCrossed } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { INFO_LOCAL, CATEGORIAS } from "../data/menuData";
+import logoJayso from "../assets/logo-jaysol.png";
 
 // Dos filas de botones (32px cada uno) más el gap de 8px.
 const ALTURA_CATEGORIAS_COLAPSADA = 72;
@@ -60,19 +61,13 @@ export default function Header({
       <div className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center justify-between md:justify-start md:gap-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                <UtensilsCrossed className="h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-lg font-extrabold leading-none tracking-tight text-white sm:text-xl">
-                  {INFO_LOCAL.nombre}
-                </h1>
-                <p className="mt-1 text-xs text-zinc-400">
-                  {INFO_LOCAL.slogan}
-                </p>
-              </div>
-            </div>
+            <h1 className="shrink-0">
+              <img
+                src={logoJayso}
+                alt={`${INFO_LOCAL.nombre} — ${INFO_LOCAL.slogan}`}
+                className="h-9 w-auto sm:h-11"
+              />
+            </h1>
 
             {/* Badge de estado */}
             <span
