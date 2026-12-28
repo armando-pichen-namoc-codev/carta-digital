@@ -98,8 +98,8 @@ export const CATEGORIAS = [
 export const NIVELES_PICANTE = ["Sin ají", "Picante suave", "Bien picante"];
 
 export const EXTRAS = [
-  { id: "alitas", nombre: "Alitas", precio: 3.0 },
-  { id: "platanos", nombre: "Plátanos", precio: 3.0 },
+  { id: "alitas", nombre: "2 alitas", precio: 3.0 },
+  { id: "platanos", nombre: "Plátanos de freír", precio: 3.0 },
   { id: "huevos-inglesa", nombre: "Huevos a la inglesa", precio: 3.0 },
   {
     id: "a-lo-pobre",
