@@ -52,7 +52,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 45 | `alitas-al-ajo.png` | Alitas al ajo | Buffalo Wild Wings Parmesan Garlic Boneless Wings (16083476037).jpg | Willis Lam | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Buffalo_Wild_Wings_Parmesan_Garlic_Boneless_Wings_(16083476037).jpg |
 | 46 | `alitas-con-verduras.png` | Alitas con verduras | Los Molcajetes - May 7 2024 - Sarah Stierch 05.jpg | Missvain | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Los_Molcajetes_-_May_7_2024_-_Sarah_Stierch_05.jpg |
 | 47 | `alitas-con-verduras-mixtas.png` | Alitas con verduras mixtas | The Canadian Brewhouse Wings 2022.jpg | Rowanswiki | CC0 | Foto proporcionada por el local (WhatsApp) |
-| 48 | `alitas-acevichadas.png` | Alitas acevichadas | PH Buffalo Wings.jpg | Cody Hough | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:PH_Buffalo_Wings.jpg |
+| 48 | `alitas-acevichadas.png` | Alitas acevichadas | PH Buffalo Wings.jpg | Cody Hough | CC BY-SA 3.0 | Foto proporcionada por el local (WhatsApp) |
 | 49 | `alitas-en-dos-sabores.png` | Alitas en dos sabores | A box of chicken wings and sauces (49456308206).jpg | USDAgov | Public domain | Foto proporcionada por el local (WhatsApp) |
 | 50 | `alitas-limon-kay.png` | Alitas limón kay | Lemon Pepper Chicken Wings.jpg | Elsie Hui | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lemon_Pepper_Chicken_Wings.jpg |
 | 51 | `alitas-jaysol.png` | Alitas Jayso'l | Hot Bourbon Honey Glazed Chicken Wings, Spiced Pecans and NC Apple (15815316708).jpg | City Foodsters | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Hot_Bourbon_Honey_Glazed_Chicken_Wings,_Spiced_Pecans_and_NC_Apple_(15815316708).jpg |
