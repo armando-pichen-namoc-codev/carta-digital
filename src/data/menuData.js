@@ -75,7 +75,7 @@ import chichaMoradaJarraImage from "../assets/food/platos/chicha-morada-jarra.pn
 export const INFO_LOCAL = {
   nombre: "Jayso'l",
   slogan: "Oriental y Brasas",
-  telefonoWhatsApp: "51927976508", // 927 976 508 (reservas y sugerencias)
+  telefonoWhatsApp: "51994598487", // 994 598 487 (reservas y sugerencias)
   abierto: true,
 };
 
