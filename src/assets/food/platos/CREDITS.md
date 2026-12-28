@@ -48,7 +48,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 41 | `pollo-chijaukai.png` | Pollo chijaukai | Pollo Chijaukay.jpg | Bella Atenea | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File%3APollo_Chijaukay.jpg |
 | 42 | `alitas-kaypi.png` | Alitas kaypi | Golden Salted Egg Chicken Wings - Aberdeen Seafood 2026-01-05.jpg | Andy Li | CC0 | https://commons.wikimedia.org/wiki/File:Golden_Salted_Egg_Chicken_Wings_-_Aberdeen_Seafood_2026-01-05.jpg |
 | 43 | `alitas-con-tamarindo.png` | Alitas con tamarindo | Chicken wings in sweet variety.jpg | Aerous | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chicken_wings_in_sweet_variety.jpg |
-| 44 | `alitas-picantes.png` | Alitas picantes | Alitas Picantes.jpg | Photo.MarioVG | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File%3AAlitas_Picantes.jpg |
+| 44 | `alitas-picantes.png` | Alitas picantes | Alitas Picantes.jpg | Photo.MarioVG | CC BY-SA 4.0 | Foto proporcionada por el local (WhatsApp) |
 | 45 | `alitas-al-ajo.png` | Alitas al ajo | Buffalo Wild Wings Parmesan Garlic Boneless Wings (16083476037).jpg | Willis Lam | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Buffalo_Wild_Wings_Parmesan_Garlic_Boneless_Wings_(16083476037).jpg |
 | 46 | `alitas-con-verduras.png` | Alitas con verduras | Los Molcajetes - May 7 2024 - Sarah Stierch 05.jpg | Missvain | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Los_Molcajetes_-_May_7_2024_-_Sarah_Stierch_05.jpg |
 | 47 | `alitas-con-verduras-mixtas.png` | Alitas con verduras mixtas | The Canadian Brewhouse Wings 2022.jpg | Rowanswiki | CC0 | https://commons.wikimedia.org/wiki/File:The_Canadian_Brewhouse_Wings_2022.jpg |
