@@ -233,7 +233,7 @@ function PersonalizacionPlato({
               aria-hidden="true"
               className="h-3.5 w-3.5 text-emerald-400"
             />
-            Salsas por defecto
+            Salsas integradas
           </legend>
           <p className="mb-2 text-[11px] leading-relaxed text-zinc-400">
             Van incluidas. Toca una salsa para quitarla o volver a agregarla.
@@ -448,7 +448,7 @@ export default function DishCard({
             {incluyeSalsasPorDefecto(plato) && (
               <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
                 <span className="font-semibold text-zinc-300">
-                  Salsas por defecto:
+                  Salsas integradas:
                 </span>{" "}
                 {SALSAS_POR_DEFECTO.map((salsa) => salsa.nombre).join(" · ")}
               </p>

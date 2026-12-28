@@ -117,7 +117,7 @@ export const SALSAS_POR_DEFECTO = [
   { id: "ketchup", nombre: "Ketchup" },
 ];
 
-// Todas las comidas de la carta incluyen estas salsas por defecto
+// Todas las comidas de la carta incluyen estas salsas integradas
 // (las bebidas no).
 export function incluyeSalsasPorDefecto(plato) {
   return plato.categoria !== "Bebidas";

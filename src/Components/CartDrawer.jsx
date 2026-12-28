@@ -263,7 +263,7 @@ export default function CartDrawer({
                           )}
                           {Array.isArray(item.salsasPorDefecto) && (
                             <p>
-                              Salsas:{" "}
+                              Salsas integradas:{" "}
                               {item.salsasPorDefecto.length > 0
                                 ? item.salsasPorDefecto.join(", ")
                                 : "Sin salsas"}
