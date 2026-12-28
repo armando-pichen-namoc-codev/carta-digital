@@ -12,6 +12,7 @@
 html {
   background: #09090b;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -28,6 +29,13 @@ input {
 
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -61,7 +69,7 @@ button {
   border-radius: 9999px;
   background: linear-gradient(
     to right,
-    #dc2626 var(--spice-progress, 0%),
+    var(--spice-color, #dc2626) var(--spice-progress, 0%),
     #27272a var(--spice-progress, 0%)
   );
   cursor: pointer;
@@ -71,19 +79,22 @@ button {
   width: 1rem;
   height: 1rem;
   appearance: none;
-  border: 3px solid #dc2626;
+  border: 3px solid var(--spice-color, #dc2626);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 15%);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--spice-color, #dc2626) 15%, transparent);
 }
 
 .spice-range::-moz-range-thumb {
   width: 0.75rem;
   height: 0.75rem;
-  border: 3px solid #dc2626;
+  appearance: none;
+  border: 3px solid var(--spice-color, #dc2626);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 15%);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--spice-color, #dc2626) 15%, transparent);
 }
 
 .spice-range:focus-visible {
@@ -100,6 +111,24 @@ button {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.cart-pop {
+  animation: cart-pop 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes cart-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.35);
+  }
+
+  100% {
+    transform: scale(1);
   }
 }
 

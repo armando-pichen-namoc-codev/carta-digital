@@ -50,6 +50,7 @@ export default function CartDrawer({
     (suma, item) => suma + item.precioUnitario * item.cantidad,
     0
   );
+  const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
 
   const modalidadActual = MODALIDADES.find((m) => m.id === tipoEntrega);
 
@@ -189,7 +190,14 @@ export default function CartDrawer({
       >
         <div className="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-extrabold text-white">Tu Pedido</h2>
+            <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
+              Tu Pedido
+              {totalItems > 0 && (
+                <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+                  {totalItems}
+                </span>
+              )}
+            </h2>
             <p className="text-xs text-zinc-400">
               Revisa tus platos antes de enviar
             </p>
@@ -222,9 +230,18 @@ export default function CartDrawer({
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
             <ShoppingBag className="w-12 h-12 text-zinc-700 mb-3" />
             <p className="text-zinc-400 font-semibold">Tu carrito está vacío</p>
-            <p className="text-xs text-zinc-500 mt-1">
-              Agrega makis, chaufa o entradas desde la carta para empezar.
+            <p className="text-xs text-zinc-400 mt-1">
+              Agrega platos o bebidas desde la carta para empezar.
             </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`mt-4 cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-red-500 ${
+                inline ? "lg:hidden" : ""
+              }`}
+            >
+              Ver la carta
+            </button>
           </div>
         ) : (
           <form
@@ -275,7 +292,7 @@ export default function CartDrawer({
                         </div>
                       )}
                       <div className="flex items-center justify-between mt-2.5">
-                        <span className="text-sm font-extrabold text-amber-400">
+                        <span className="text-sm font-extrabold tabular-nums text-amber-400">
                           S/ {(item.precioUnitario * item.cantidad).toFixed(2)}
                         </span>
 
@@ -307,7 +324,7 @@ export default function CartDrawer({
                             type="button"
                             onClick={() => onEditItem(item)}
                             aria-label={`Editar ${item.nombre}`}
-                            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-orange-500/40 px-2 py-1.5 text-xs font-semibold text-orange-400 transition-colors hover:bg-orange-500/10"
+                            className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-400/5 px-2 py-1.5 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/15"
                           >
                             <Pencil
                               aria-hidden="true"
@@ -320,7 +337,7 @@ export default function CartDrawer({
                           type="button"
                           onClick={() => onRemoveItem(item.cartItemId)}
                           aria-label={`Quitar ${item.nombre} del carrito`}
-                          className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-red-500/40 px-2 py-1.5 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500/10"
+                          className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-2 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-300"
                         >
                           <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                           <span>Quitar</span>
@@ -392,7 +409,7 @@ export default function CartDrawer({
                                 : "Usar mi ubicación actual"}
                           </span>
                         </button>
-                        <p className="text-[10px] leading-relaxed text-zinc-500">
+                        <p className="text-[10px] leading-relaxed text-zinc-400">
                           La ubicación se consultará con{" "}
                           <a
                             href="https://www.openstreetmap.org/copyright"
@@ -479,7 +496,7 @@ export default function CartDrawer({
                 <span className="text-sm text-zinc-400 font-medium">
                   Total a pagar
                 </span>
-                <span className="text-xl font-extrabold text-amber-400">
+                <span className="text-xl font-extrabold tabular-nums text-amber-400">
                   S/ {total.toFixed(2)}
                 </span>
               </div>
