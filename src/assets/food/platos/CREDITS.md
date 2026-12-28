@@ -70,7 +70,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 63 | `kam-lu-wantan.png` | Kam lu wantan | Kam lu wantan.JPG | Dtarazona | Public domain | https://commons.wikimedia.org/wiki/File:Kam_lu_wantan.JPG |
 | 64 | `docena-wantan-frito.png` | Una docena de wantan frito | Wantan frito.jpg | HugoMon | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AWantan_frito.jpg |
 | 65 | `media-docena-wantan-frito.png` | Media docena de wantan frito | Deep-fried wontons.jpg | lazy fri13th | CC BY 2.0 | https://commons.wikimedia.org/wiki/File%3ADeep-fried_wontons.jpg |
-| 66 | `wantan-frito.png` | Wantan frito | Fried Wontons with Sweet Chili Sauce.jpg | Ceeseven | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fried_Wontons_with_Sweet_Chili_Sauce.jpg |
+| 66 | `wantan-frito.png` | Wantan frito | Fried Wontons with Sweet Chili Sauce.jpg | Ceeseven | CC BY-SA 4.0 | Imagen proporcionada por el local |
 | 67 | `inca-kola-personal.png` | Gaseosa personal Inca Kola | Inca Kola Gordita 191207.JPG | Dtarazona | CC BY-SA 3.0 | Imagen proporcionada por el local |
 | 68 | `coca-cola-personal.png` | Gaseosa personal Coca-Cola | Coca-Cola glass bottle.jpg | Oleg Yunakov | CC BY-SA 4.0 | Imagen proporcionada por el local |
 | 69 | `cebada-jarra.png` | Cebada, jarra de un litro | Phiri de maíz con refresco de cebada.jpg | MikaDeViacha | CC BY-SA 4.0 | Imagen proporcionada por el local |
