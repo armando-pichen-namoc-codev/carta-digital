@@ -5,13 +5,18 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
   const listaPlatos = carrito
     .map((item) => {
       const esBebida = item.categoria === "Bebidas";
-      const detalleSalsa =
-        !esBebida && item.salsa?.precio > 0
-          ? `\n   🥣 Salsa extra: ${item.salsa.nombre}`
+      const detalleExtras =
+        !esBebida && Array.isArray(item.extras) && item.extras.length > 0
+          ? `\n   ➕ Extras: ${item.extras
+              .map(
+                (extra) =>
+                  `${extra.nombre} (+S/ ${Number(extra.precio).toFixed(2)})`
+              )
+              .join(", ")}`
           : "";
       const detalleOpciones = esBebida
         ? ""
-        : `\n   🌶️ Picante: ${item.picante}${detalleSalsa}`;
+        : `\n   🌶️ Picante: ${item.picante}${detalleExtras}`;
       const detalleSalsasPorDefecto = Array.isArray(item.salsasPorDefecto)
         ? `\n   🥫 Salsas por defecto: ${
             item.salsasPorDefecto.length > 0

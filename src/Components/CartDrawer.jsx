@@ -249,12 +249,18 @@ export default function CartDrawer({
                       </h3>
                       {item.categoria !== "Bebidas" && (
                         <div className="mt-0.5 text-[11px] text-zinc-400">
-                          <p>
-                            {item.picante}
-                            {item.salsa?.precio > 0
-                              ? ` • +${item.salsa.nombre}`
-                              : ""}
-                          </p>
+                          <p>{item.picante}</p>
+                          {item.extras?.length > 0 && (
+                            <p>
+                              Extras:{" "}
+                              {item.extras
+                                .map(
+                                  (extra) =>
+                                    `${extra.nombre} (+S/ ${extra.precio.toFixed(2)})`
+                                )
+                                .join(", ")}
+                            </p>
+                          )}
                           {Array.isArray(item.salsasPorDefecto) && (
                             <p>
                               Salsas:{" "}

@@ -97,11 +97,15 @@ export const CATEGORIAS = [
 // 3. Opciones extra que el cliente puede elegir en el modal
 export const NIVELES_PICANTE = ["Sin ají", "Picante suave", "Bien picante"];
 
-export const SALSAS_EXTRA = [
-  { id: "ninguna", nombre: "Sin salsa extra", precio: 0 },
-  { id: "acevichada", nombre: "Salsa Acevichada", precio: 3.0 },
-  { id: "tare", nombre: "Salsa Taré (Dulce)", precio: 2.5 },
-  { id: "maracuya", nombre: "Miel de Maracuyá", precio: 3.0 },
+export const EXTRAS = [
+  { id: "alitas", nombre: "Alitas", precio: 3.0 },
+  { id: "platanos", nombre: "Plátanos", precio: 3.0 },
+  { id: "huevos-inglesa", nombre: "Huevos a la inglesa", precio: 3.0 },
+  {
+    id: "a-lo-pobre",
+    nombre: "Huevo más plátano de freír (a lo pobre)",
+    precio: 5.0,
+  },
 ];
 
 // Salsas que se incluyen por defecto en los platos (no en bebidas).
