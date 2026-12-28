@@ -12,12 +12,19 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
       const detalleOpciones = esBebida
         ? ""
         : `\n   🌶️ Picante: ${item.picante}${detalleSalsa}`;
+      const detalleSalsasPorDefecto = Array.isArray(item.salsasPorDefecto)
+        ? `\n   🥫 Salsas por defecto: ${
+            item.salsasPorDefecto.length > 0
+              ? item.salsasPorDefecto.join(", ")
+              : "Sin salsas"
+          }`
+        : "";
       const detalleNota = item.nota ? `\n   📝 _Nota: ${item.nota}_` : "";
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);
 
-      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}\n   💵 Subtotal: S/ ${subtotalItem}${detalleNota}`;
+      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}${detalleSalsasPorDefecto}\n   💵 Subtotal: S/ ${subtotalItem}${detalleNota}`;
     })
     .join("\n");
   let bloqueEntrega = "";

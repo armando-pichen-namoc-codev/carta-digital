@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Check,
   Plus,
   Flame,
   Minus,
@@ -9,7 +10,12 @@ import {
   Snowflake,
   Sparkles,
 } from "lucide-react";
-import { NIVELES_PICANTE, SALSAS_EXTRA } from "../data/menuData";
+import {
+  NIVELES_PICANTE,
+  SALSAS_EXTRA,
+  SALSAS_POR_DEFECTO,
+  incluyeSalsasPorDefecto,
+} from "../data/menuData";
 
 function PersonalizacionPlato({
   plato,
@@ -19,6 +25,8 @@ function PersonalizacionPlato({
   onClose,
 }) {
   const esBebida = plato.categoria === "Bebidas";
+  const ofreceSalsasPorDefecto =
+    !esBebida && incluyeSalsasPorDefecto(plato);
   const [indicePicante, setIndicePicante] = useState(() => {
     const indice = NIVELES_PICANTE.indexOf(itemEnEdicion?.picante);
     return indice >= 0 ? indice : 0;
@@ -28,25 +36,51 @@ function PersonalizacionPlato({
       SALSAS_EXTRA.find((opcion) => opcion.id === itemEnEdicion?.salsa?.id) ||
       SALSAS_EXTRA[0]
   );
+  const [salsasPorDefectoIds, setSalsasPorDefectoIds] = useState(() => {
+    if (!ofreceSalsasPorDefecto) return [];
+    if (Array.isArray(itemEnEdicion?.salsasPorDefecto)) {
+      return SALSAS_POR_DEFECTO.filter((opcion) =>
+        itemEnEdicion.salsasPorDefecto.includes(opcion.nombre)
+      ).map((opcion) => opcion.id);
+    }
+    return SALSAS_POR_DEFECTO.map((opcion) => opcion.id);
+  });
   const [nota, setNota] = useState(itemEnEdicion?.nota || "");
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
   const picante = NIVELES_PICANTE[indicePicante];
   const salsaAplicada = esBebida ? SALSAS_EXTRA[0] : salsa;
+  const salsasPorDefecto = SALSAS_POR_DEFECTO.filter((opcion) =>
+    salsasPorDefectoIds.includes(opcion.id)
+  ).map((opcion) => opcion.nombre);
   const precioUnitario = plato.precio + salsaAplicada.precio;
   const subtotal = precioUnitario * cantidad;
 
+  const alternarSalsaPorDefecto = (id) => {
+    setSalsasPorDefectoIds((previos) =>
+      previos.includes(id)
+        ? previos.filter((salsaId) => salsaId !== id)
+        : [...previos, id]
+    );
+  };
+
   const handleAgregar = () => {
+    const claveSalsas = ofreceSalsasPorDefecto
+      ? `-${salsasPorDefectoIds.join(",")}`
+      : "";
     const item = {
       cartItemId: esBebida
         ? `${plato.id}-bebida-${nota.trim()}`
-        : `${plato.id}-${picante}-${salsaAplicada.id}-${nota.trim()}`,
+        : `${plato.id}-${picante}-${salsaAplicada.id}${claveSalsas}-${nota.trim()}`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
       imagen: plato.imagen,
       picante: esBebida ? null : picante,
       salsa: esBebida ? null : salsaAplicada,
+      salsasPorDefecto: ofreceSalsasPorDefecto
+        ? salsasPorDefecto
+        : undefined,
       nota: nota.trim(),
       precioUnitario,
       cantidad,
@@ -173,7 +207,51 @@ function PersonalizacionPlato({
         </div>
       </fieldset>
 
-      <fieldset className="min-w-0" hidden={esBebida}>
+      {ofreceSalsasPorDefecto && (
+        <fieldset className="min-w-0">
+          <legend className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <Check
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-emerald-400"
+            />
+            Salsas por defecto
+          </legend>
+          <p className="mb-2 text-[11px] leading-relaxed text-zinc-400">
+            Van incluidas. Toca una salsa para quitarla o volver a agregarla.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SALSAS_POR_DEFECTO.map((opcion) => {
+              const seleccionada = salsasPorDefectoIds.includes(opcion.id);
+              return (
+                <button
+                  key={opcion.id}
+                  type="button"
+                  aria-pressed={seleccionada}
+                  onClick={() => alternarSalsaPorDefecto(opcion.id)}
+                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out ${
+                    seleccionada
+                      ? "border-amber-400/60 bg-amber-400/10 text-white"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400 line-through hover:border-zinc-700"
+                  }`}
+                >
+                  {seleccionada && (
+                    <Check
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-amber-400"
+                    />
+                  )}
+                  {opcion.nombre}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset
+        className={`min-w-0 ${ofreceSalsasPorDefecto ? "sm:col-span-2" : ""}`}
+        hidden={esBebida}
+      >
         <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
           <Sparkles
             aria-hidden="true"
@@ -364,6 +442,14 @@ export default function DishCard({
             >
               {plato.descripcion}
             </p>
+            {incluyeSalsasPorDefecto(plato) && (
+              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                <span className="font-semibold text-zinc-300">
+                  Salsas por defecto:
+                </span>{" "}
+                {SALSAS_POR_DEFECTO.map((salsa) => salsa.nombre).join(" · ")}
+              </p>
+            )}
           </div>
 
           <div className="mt-3 flex items-center justify-between border-t border-zinc-800/60 pt-2">

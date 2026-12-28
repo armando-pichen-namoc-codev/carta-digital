@@ -104,6 +104,21 @@ export const SALSAS_EXTRA = [
   { id: "maracuya", nombre: "Miel de Maracuyá", precio: 3.0 },
 ];
 
+// Salsas que se incluyen por defecto en los platos (no en bebidas).
+export const SALSAS_POR_DEFECTO = [
+  { id: "aji", nombre: "Ají" },
+  { id: "mayonesa", nombre: "Mayonesa" },
+  { id: "tamarindo", nombre: "Tamarindo" },
+  { id: "aji-limon", nombre: "Ají de limón" },
+  { id: "ketchup", nombre: "Ketchup" },
+];
+
+// Todas las comidas de la carta incluyen estas salsas por defecto
+// (las bebidas no).
+export function incluyeSalsasPorDefecto(plato) {
+  return plato.categoria !== "Bebidas";
+}
+
 // 4. La lista de platos (cada plato va entre llaves { })
 export const PLATOS = [
   // ── COMBINADOS ──────────────────────────────────────────────

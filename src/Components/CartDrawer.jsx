@@ -248,12 +248,22 @@ export default function CartDrawer({
                         {item.nombre}
                       </h3>
                       {item.categoria !== "Bebidas" && (
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          {item.picante}
-                          {item.salsa?.precio > 0
-                            ? ` • +${item.salsa.nombre}`
-                            : ""}
-                        </p>
+                        <div className="mt-0.5 text-[11px] text-zinc-400">
+                          <p>
+                            {item.picante}
+                            {item.salsa?.precio > 0
+                              ? ` • +${item.salsa.nombre}`
+                              : ""}
+                          </p>
+                          {Array.isArray(item.salsasPorDefecto) && (
+                            <p>
+                              Salsas:{" "}
+                              {item.salsasPorDefecto.length > 0
+                                ? item.salsasPorDefecto.join(", ")
+                                : "Sin salsas"}
+                            </p>
+                          )}
+                        </div>
                       )}
                       {item.nota && (
                         <p className="mt-0.5 truncate text-[11px] italic text-zinc-400">
