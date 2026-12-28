@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Check,
+  Citrus,
+  Droplets,
   Plus,
   Flame,
   Minus,
@@ -35,53 +37,164 @@ function obtenerSaboresIniciales(plato, itemEnEdicion) {
   return [saboresDisponibles[0].id, saboresDisponibles[1].id];
 }
 
+const ESTILOS_SABOR = {
+  picantes: {
+    Icono: Flame,
+    icono: "text-red-400",
+    iconoSeleccionado: "border-red-400/60 bg-red-500/15",
+    botonSeleccionado:
+      "border-red-500 bg-red-500/15 text-white ring-2 ring-inset ring-red-500/30",
+    botonNoSeleccionado:
+      "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-red-500/60 hover:bg-red-500/5",
+    check: "bg-red-500 text-white",
+  },
+  acevichadas: {
+    Icono: Citrus,
+    icono: "text-yellow-200",
+    iconoSeleccionado: "border-yellow-300/60 bg-yellow-300/10",
+    botonSeleccionado:
+      "border-yellow-300 bg-yellow-300/10 text-white ring-2 ring-inset ring-yellow-300/25",
+    botonNoSeleccionado:
+      "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-yellow-300/60 hover:bg-yellow-300/5",
+    check: "bg-yellow-300 text-zinc-950",
+  },
+  tamarindo: {
+    Icono: Droplets,
+    icono: "text-orange-400",
+    iconoSeleccionado: "border-orange-500/60 bg-orange-600/15",
+    botonSeleccionado:
+      "border-orange-600 bg-orange-700/20 text-white ring-2 ring-inset ring-orange-500/25",
+    botonNoSeleccionado:
+      "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-orange-500/60 hover:bg-orange-500/5",
+    check: "bg-orange-600 text-white",
+  },
+};
+
+const ESTILO_SABOR_POR_DEFECTO = {
+  Icono: Sparkles,
+  icono: "text-amber-300",
+  iconoSeleccionado: "border-amber-400/60 bg-amber-400/10",
+  botonSeleccionado:
+    "border-orange-500 bg-orange-500/15 text-white ring-2 ring-inset ring-orange-500/30",
+  botonNoSeleccionado:
+    "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-orange-500/60 hover:bg-orange-500/5",
+  check: "bg-orange-500 text-white",
+};
+
 function SelectorSabores({
   saboresDisponibles,
   saboresSeleccionados,
   onSeleccionarSabor,
 }) {
+  const idBase = useId();
+
+  const manejarTeclado = (event, indiceSabor, indiceOpcion) => {
+    const total = saboresDisponibles.length;
+    let indiceSiguiente = null;
+
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      indiceSiguiente = (indiceOpcion + 1) % total;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      indiceSiguiente = (indiceOpcion - 1 + total) % total;
+    } else if (event.key === "Home") {
+      indiceSiguiente = 0;
+    } else if (event.key === "End") {
+      indiceSiguiente = total - 1;
+    }
+
+    if (indiceSiguiente === null) return;
+
+    event.preventDefault();
+    const siguienteOpcion = saboresDisponibles[indiceSiguiente];
+    onSeleccionarSabor(indiceSabor, siguienteOpcion.id);
+    const botones =
+      event.currentTarget.parentElement?.querySelectorAll('[role="radio"]');
+    botones?.[indiceSiguiente]?.focus();
+  };
+
   return (
     <fieldset className="mt-4 min-w-0">
       <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
         <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-amber-400" />
         Elige tus 2 sabores
       </legend>
-      <div className="grid grid-cols-1 gap-3">
-        {[0, 1].map((indiceSabor) => (
-          <div
-            key={indiceSabor}
-            className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 sm:p-3.5"
-          >
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-              Sabor {indiceSabor + 1}
-            </p>
+      <div className="grid grid-cols-1 gap-4">
+        {[0, 1].map((indiceSabor) => {
+          const idEtiqueta = `${idBase}-sabor-${indiceSabor}`;
+          return (
             <div
-              role="group"
-              aria-label={`Sabor ${indiceSabor + 1}`}
-              className="grid grid-cols-3 gap-2"
+              key={indiceSabor}
+              className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-3.5 sm:p-4"
             >
-              {saboresDisponibles.map((opcion) => {
-                const seleccionado =
-                  saboresSeleccionados[indiceSabor] === opcion.id;
-                return (
-                  <button
-                    key={opcion.id}
-                    type="button"
-                    aria-pressed={seleccionado}
-                    onClick={() => onSeleccionarSabor(indiceSabor, opcion.id)}
-                    className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-snug transition-colors duration-200 ease-out ${
-                      seleccionado
-                        ? "border-orange-500 bg-orange-500/15 text-white"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-orange-500/50 hover:text-white"
-                    }`}
-                  >
-                    {opcion.nombre}
-                  </button>
-                );
-              })}
+              <p
+                id={idEtiqueta}
+                className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-zinc-200"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-amber-400"
+                />
+                Sabor {indiceSabor + 1}
+              </p>
+              <div
+                role="radiogroup"
+                aria-labelledby={idEtiqueta}
+                className="grid grid-cols-3 gap-2 sm:gap-2.5"
+              >
+                {saboresDisponibles.map((opcion, indiceOpcion) => {
+                  const seleccionado =
+                    saboresSeleccionados[indiceSabor] === opcion.id;
+                  const estilo =
+                    ESTILOS_SABOR[opcion.id] || ESTILO_SABOR_POR_DEFECTO;
+                  const { Icono } = estilo;
+
+                  return (
+                    <button
+                      key={opcion.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={seleccionado}
+                      tabIndex={seleccionado ? 0 : -1}
+                      onClick={() =>
+                        onSeleccionarSabor(indiceSabor, opcion.id)
+                      }
+                      onKeyDown={(event) =>
+                        manejarTeclado(event, indiceSabor, indiceOpcion)
+                      }
+                      className={`relative flex h-full min-h-[5.5rem] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                        seleccionado
+                          ? estilo.botonSeleccionado
+                          : estilo.botonNoSeleccionado
+                      }`}
+                    >
+                      {seleccionado && (
+                        <span
+                          aria-hidden="true"
+                          className={`absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full shadow-sm ${estilo.check}`}
+                        >
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-200 ease-out ${
+                          seleccionado
+                            ? estilo.iconoSeleccionado
+                            : "border-zinc-800 bg-zinc-900"
+                        }`}
+                      >
+                        <Icono className={`h-4 w-4 ${estilo.icono}`} />
+                      </span>
+                      <span className="text-xs font-semibold leading-snug">
+                        {opcion.nombre}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </fieldset>
   );
@@ -123,6 +236,11 @@ function PersonalizacionPlato({
 
   const picante = NIVELES_PICANTE[indicePicante];
   const picanteFinal = picanteOculto ? null : picante;
+  const mostrarPicante = !esBebida && !picanteOculto;
+  const ajustePicanteAutomatico =
+    permiteDosSabores &&
+    saboresSeleccionados.includes("picantes") &&
+    indicePicante === NIVELES_PICANTE.length - 1;
   const nombresSaboresSeleccionados = permiteDosSabores
     ? saboresSeleccionados
         .map(
@@ -207,112 +325,178 @@ function PersonalizacionPlato({
           : "mt-4 gap-y-6 border-t border-zinc-800 pt-4 xl:mt-0 xl:rounded-2xl xl:border xl:border-zinc-800/80 xl:bg-zinc-900/75 xl:p-5"
       }`}
     >
-      <fieldset
-        className="min-w-0"
-        hidden={esBebida || picanteOculto}
-      >
-        <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
-          <Flame aria-hidden="true" className="h-3.5 w-3.5 text-red-500" />
-          Nivel de picante
-        </legend>
-        <div className="grid grid-cols-3 gap-2">
-          {NIVELES_PICANTE.map((nivel, index) => {
-            const seleccionado = indicePicante === index;
-            const intensidad = index === 0 ? 0 : index === 1 ? 1 : 3;
-            const colorIcono =
-              index === 0
-                ? "text-zinc-500"
-                : index === 1
-                  ? "text-amber-400"
-                  : "text-red-500";
+      <div className="min-w-0">
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            mostrarPicante
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+          aria-hidden={!mostrarPicante}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <fieldset className="min-w-0" disabled={!mostrarPicante}>
+              <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                <Flame aria-hidden="true" className="h-3.5 w-3.5 text-red-500" />
+                Nivel de picante
+              </legend>
+              {ajustePicanteAutomatico && (
+                <p className="mb-3 flex items-start gap-1.5 rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11px] font-medium leading-snug text-red-100">
+                  <Flame
+                    aria-hidden="true"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400"
+                  />
+                  <span>
+                    Nivel de picante ajustado al máximo automáticamente.
+                  </span>
+                </p>
+              )}
+              <div className="grid grid-cols-3 gap-2">
+                {NIVELES_PICANTE.map((nivel, index) => {
+                  const seleccionado = indicePicante === index;
+                  const intensidad = index === 0 ? 0 : index === 1 ? 1 : 3;
+                  const colorIcono =
+                    index === 0
+                      ? "text-zinc-500"
+                      : index === 1
+                        ? "text-amber-400"
+                        : "text-red-500";
 
-            return (
-              <button
-                key={nivel}
-                type="button"
-                aria-pressed={seleccionado}
-                aria-label={`${nivel}, nivel ${intensidad} de 3`}
-                onClick={() => setIndicePicante(index)}
-                className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors duration-200 ease-out ${
-                  seleccionado
-                    ? "border-red-500 bg-red-600/15 text-white"
-                    : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
-                }`}
-              >
-                <span className={`flex h-4 items-center gap-0.5 ${colorIcono}`}>
-                  {index === 0 ? (
-                    <Snowflake aria-hidden="true" className="h-3.5 w-3.5" />
-                  ) : (
-                    Array.from({ length: index }).map((_, flameIndex) => (
-                      <Flame
-                        key={flameIndex}
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5"
-                      />
-                    ))
-                  )}
-                </span>
-                <span>{nivel}</span>
-                <span
-                  aria-hidden="true"
-                  className="flex items-center gap-1"
-                >
-                  {Array.from({ length: 3 }).map((_, segmentIndex) => (
-                    <span
-                      key={segmentIndex}
-                      className={`h-1 w-3 rounded-full ${
-                        segmentIndex < intensidad
-                          ? index === 1
-                            ? "bg-amber-400"
-                            : "bg-red-600"
-                          : "bg-zinc-800"
+                  return (
+                    <button
+                      key={nivel}
+                      type="button"
+                      aria-pressed={seleccionado}
+                      aria-label={`${nivel}, nivel ${intensidad} de 3`}
+                      onClick={() => setIndicePicante(index)}
+                      className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-tight transition-colors duration-200 ease-out ${
+                        seleccionado
+                          ? "border-red-500 bg-red-600/15 text-white"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
                       }`}
-                    />
-                  ))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-4">
-          <div className="mb-2.5 flex items-center justify-between gap-2 text-xs">
-            <label
-              htmlFor={`nivel-picante-${plato.id}`}
-              className="font-semibold text-zinc-400"
-            >
-              Intensidad
-            </label>
-            <output
-              htmlFor={`nivel-picante-${plato.id}`}
-              className="truncate font-semibold text-white"
-            >
-              {picante}
-            </output>
+                    >
+                      <span
+                        className={`flex h-4 items-center gap-0.5 ${colorIcono}`}
+                      >
+                        {index === 0 ? (
+                          <Snowflake
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5"
+                          />
+                        ) : (
+                          Array.from({ length: index }).map((_, flameIndex) => (
+                            <Flame
+                              key={flameIndex}
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5"
+                            />
+                          ))
+                        )}
+                      </span>
+                      <span>{nivel}</span>
+                      <span
+                        aria-hidden="true"
+                        className="flex items-center gap-1"
+                      >
+                        {Array.from({ length: 3 }).map((_, segmentIndex) => (
+                          <span
+                            key={segmentIndex}
+                            className={`h-1 w-3 rounded-full ${
+                              segmentIndex < intensidad
+                                ? index === 1
+                                  ? "bg-amber-400"
+                                  : "bg-red-600"
+                                : "bg-zinc-800"
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-4">
+                <div className="mb-2.5 flex items-center justify-between gap-2 text-xs">
+                  <label
+                    htmlFor={`nivel-picante-${plato.id}`}
+                    className="font-semibold text-zinc-400"
+                  >
+                    Intensidad
+                  </label>
+                  <output
+                    htmlFor={`nivel-picante-${plato.id}`}
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="truncate font-semibold text-white"
+                  >
+                    <span className="sr-only">Nivel de picante: </span>
+                    {picante}
+                    {ajustePicanteAutomatico && (
+                      <span className="sr-only">
+                        {". Ajustado al máximo automáticamente."}
+                      </span>
+                    )}
+                  </output>
+                </div>
+                <input
+                  id={`nivel-picante-${plato.id}`}
+                  type="range"
+                  min="0"
+                  max={NIVELES_PICANTE.length - 1}
+                  step="1"
+                  value={indicePicante}
+                  aria-valuetext={picante}
+                  onChange={(event) =>
+                    setIndicePicante(Number(event.target.value))
+                  }
+                  style={{
+                    "--spice-progress": `${(indicePicante / (NIVELES_PICANTE.length - 1)) * 100}%`,
+                  }}
+                  className="spice-range"
+                />
+                <div
+                  aria-hidden="true"
+                  className="mt-1 flex justify-between text-[10px] text-zinc-500"
+                >
+                  <span>Sin ají</span>
+                  <span>Suave</span>
+                  <span>Bien picante</span>
+                </div>
+              </div>
+            </fieldset>
           </div>
-          <input
-            id={`nivel-picante-${plato.id}`}
-            type="range"
-            min="0"
-            max={NIVELES_PICANTE.length - 1}
-            step="1"
-            value={indicePicante}
-            aria-valuetext={picante}
-            onChange={(event) => setIndicePicante(Number(event.target.value))}
-            style={{
-              "--spice-progress": `${(indicePicante / (NIVELES_PICANTE.length - 1)) * 100}%`,
-            }}
-            className="spice-range"
-          />
-          <div
-            aria-hidden="true"
-            className="mt-1 flex justify-between text-[10px] text-zinc-500"
-          >
-            <span>Sin ají</span>
-            <span>Suave</span>
-            <span>Bien picante</span>
+        </div>
+
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            !mostrarPicante
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+          aria-hidden={mostrarPicante}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <p className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 text-xs font-medium text-zinc-400">
+              <Snowflake
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-zinc-500"
+              />
+              Sin nivel de picante para esta combinación.
+            </p>
           </div>
         </div>
-      </fieldset>
+
+        <p
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {!mostrarPicante && permiteDosSabores
+            ? "Sin nivel de picante para esta combinación."
+            : ""}
+        </p>
+      </div>
 
       {ofreceSalsasPorDefecto && (
         <fieldset className="min-w-0">
@@ -464,6 +648,26 @@ export default function DishCard({
     return indice >= 0 ? indice : 0;
   });
 
+  const restablecerSeleccion = () => {
+    const saboresPorDefecto = obtenerSaboresIniciales(plato, null);
+    setSaboresSeleccionados((previos) =>
+      previos.length === saboresPorDefecto.length &&
+      previos.every((valor, indice) => valor === saboresPorDefecto[indice])
+        ? previos
+        : saboresPorDefecto
+    );
+    setIndicePicante(
+      permiteDosSabores && saboresPorDefecto.includes("picantes")
+        ? NIVELES_PICANTE.length - 1
+        : 0
+    );
+  };
+
+  const manejarTogglePersonalizacion = () => {
+    if (!itemEnEdicion) restablecerSeleccion();
+    onToggle();
+  };
+
   const seleccionarSabor = (indiceSabor, idSabor) => {
     const nuevosSabores = [...saboresSeleccionados];
     nuevosSabores[indiceSabor] = idSabor;
@@ -572,7 +776,7 @@ export default function DishCard({
             {!esBebida && (
               <button
                 type="button"
-                onClick={onToggle}
+                onClick={manejarTogglePersonalizacion}
                 aria-expanded={tarjetaExpandida}
                 aria-controls={`personalizar-plato-${plato.id}`}
                 className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
@@ -639,7 +843,7 @@ export default function DishCard({
             onAddToCart={onAddToCart}
             onUpdateCartItem={onUpdateCartItem}
             itemEnEdicion={itemEnEdicion}
-            onClose={onToggle}
+            onClose={manejarTogglePersonalizacion}
             saboresSeleccionados={saboresSeleccionados}
             indicePicante={indicePicante}
             setIndicePicante={setIndicePicante}
