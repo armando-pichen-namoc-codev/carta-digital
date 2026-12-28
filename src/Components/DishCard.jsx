@@ -9,7 +9,6 @@ import {
   ShoppingBag,
   ChevronDown,
   ChevronUp,
-  ChevronRight,
   Snowflake,
   Sparkles,
 } from "lucide-react";
@@ -747,19 +746,8 @@ export default function DishCard({
       {enListado ? (
         // Modo listado: sin imagen individual, toda la fila clickeable
         <div
-          role="button"
-          tabIndex={0}
-          aria-expanded={tarjetaExpandida}
-          aria-controls={`personalizar-plato-${plato.id}`}
           onClick={manejarAbrirModal}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget) return;
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              manejarAbrirModal();
-            }
-          }}
-          className="group flex min-w-0 flex-1 cursor-pointer flex-col justify-between gap-2 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
+          className="group flex min-w-0 flex-1 cursor-pointer flex-col justify-between gap-2"
         >
           <div>
             {plato.etiqueta && (
@@ -784,14 +772,27 @@ export default function DishCard({
             )}
           </div>
 
-          <div className="mt-2 flex items-center justify-between border-t border-zinc-800/60 pt-2">
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-zinc-800/60 pt-2">
             <span className="text-base font-extrabold tabular-nums text-amber-400 sm:text-lg">
               S/ {plato.precio.toFixed(2)}
             </span>
-            <ChevronRight
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0 text-zinc-400 transition-all duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-orange-400"
-            />
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                manejarAbrirModal();
+              }}
+              aria-expanded={tarjetaExpandida}
+              aria-controls={`personalizar-plato-${plato.id}`}
+              className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+            >
+              {tarjetaExpandida ? (
+                <ChevronUp aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <ShoppingBag aria-hidden="true" className="h-4 w-4" />
+              )}
+              <span>{tarjetaExpandida ? "Cerrar" : "Pedir"}</span>
+            </button>
           </div>
         </div>
       ) : (
