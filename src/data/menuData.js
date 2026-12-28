@@ -26,6 +26,7 @@ import aeropuertoConLangostinoImage from "../assets/food/platos/aeropuerto-con-l
 import aeropuertoConPolloDosAlitasImage from "../assets/food/platos/aeropuerto-con-pollo-dos-alitas.png";
 import aeropuertoMixtoImage from "../assets/food/platos/aeropuerto-mixto.png";
 import aeropuertoEspecialImage from "../assets/food/platos/aeropuerto-especial.png";
+import aeropuertoPremiumImage from "../assets/food/platos/aeropuerto-premium.png";
 import sopaWantanDePolloImage from "../assets/food/platos/sopa-wantan-de-pollo.png";
 import sopaWantanDeCarneImage from "../assets/food/platos/sopa-wantan-de-carne.png";
 import sopaWantanDeChanchoImage from "../assets/food/platos/sopa-wantan-de-chancho.png";
@@ -366,7 +367,7 @@ export const PLATOS = [
     precio: 20.0,
     descripcion:
       "Arroz chaufa al wok premium con carnes seleccionadas, huevo y papas fritas.",
-    imagen: aeropuertoEspecialImage,
+    imagen: aeropuertoPremiumImage,
   },
 
   // ── SOPAS ───────────────────────────────────────────────────

@@ -76,3 +76,4 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 69 | `cebada-jarra.png` | Cebada, jarra de un litro | Phiri de maíz con refresco de cebada.jpg | MikaDeViacha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Phiri_de_ma%C3%ADz_con_refresco_de_cebada.jpg |
 | 70 | `chicha-morada-jarra.png` | Chicha morada, jarra de un litro | Chicha Morada 2017.jpg | young shanahan from Bogotá, Colombia | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chicha_Morada_2017.jpg |
 | 71 | `mostrito-acevichado.png` | Mostrito acevichado | Foto proporcionada por el local (WhatsApp) | — | — | — |
+| 72 | `aeropuerto-premium.png` | Aeropuerto premium | Foto proporcionada por el local (WhatsApp) | — | — | — |
