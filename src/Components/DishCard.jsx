@@ -231,7 +231,6 @@ function PersonalizacionPlato({
     }
     return SALSAS_POR_DEFECTO.map((opcion) => opcion.id);
   });
-  const nota = itemEnEdicion?.nota || "";
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
   const picante = NIVELES_PICANTE[indicePicante];
@@ -291,8 +290,8 @@ function PersonalizacionPlato({
       : "";
     const item = {
       cartItemId: esBebida
-        ? `${plato.id}-bebida-${nota.trim()}`
-        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}-${nota.trim()}`,
+        ? `${plato.id}-bebida`
+        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
@@ -303,7 +302,6 @@ function PersonalizacionPlato({
       salsasPorDefecto: ofreceSalsasPorDefecto
         ? salsasPorDefecto
         : undefined,
-      nota: nota.trim(),
       precioUnitario,
       cantidad,
     };
@@ -628,6 +626,8 @@ export default function DishCard({
   onAddToCart,
   onUpdateCartItem,
   itemEnEdicion,
+  enListado = false,
+  onClickPlato,
 }) {
   const esBebida = plato.categoria === "Bebidas";
   const [cantidadBebida, setCantidadBebida] = useState(
@@ -686,7 +686,6 @@ export default function DishCard({
       imagen: plato.imagen,
       picante: null,
       extras: [],
-      nota: "",
       precioUnitario: plato.precio,
       cantidad: cantidadBebida,
     };
@@ -700,67 +699,50 @@ export default function DishCard({
     }
   };
 
+  const manejarAbrirModal = () => {
+    if (enListado && onClickPlato) {
+      onClickPlato();
+      return;
+    }
+    manejarTogglePersonalizacion();
+  };
+
   return (
     <article
       id={`plato-${plato.id}`}
-      className={`group self-start rounded-[1.4rem] border bg-zinc-900 p-3.5 shadow-lg shadow-black/10 transition-colors duration-300 ease-out hover:bg-zinc-800 sm:p-4 ${
+      className={`self-start rounded-[1.4rem] border bg-zinc-900 p-3.5 shadow-lg shadow-black/10 transition-colors duration-300 ease-out ${
+        enListado
+          ? "cursor-pointer hover:bg-zinc-800 border-zinc-800 hover:border-orange-500/40"
+          : "group hover:bg-zinc-800 sm:p-4"
+      } ${
         tarjetaExpandida
-          ? "scroll-mt-40 border-orange-500/60 xl:col-span-2 xl:grid xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-6"
-          : "border-zinc-800 hover:border-orange-500/40"
+          ? enListado
+            ? "border-orange-500/60"
+            : "scroll-mt-40 border-orange-500/60 xl:col-span-2 xl:grid xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-6"
+          : enListado
+            ? "border-zinc-800"
+            : "border-zinc-800 hover:border-orange-500/40"
       }`}
+      onClick={enListado ? manejarAbrirModal : undefined}
     >
-      <div
-        className={`flex min-w-0 items-start gap-3.5 sm:gap-4 ${
-          tarjetaExpandida ? "flex-col" : ""
-        }`}
-      >
-        <div
-          className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 ring-1 ring-white/5 ${
-            tarjetaExpandida
-              ? "aspect-[16/9] w-full xl:aspect-[16/10]"
-              : "h-28 w-28 sm:h-32 sm:w-32"
-          }`}
-        >
-          <img
-            src={plato.imagen}
-            alt={plato.nombre}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-between">
+      {enListado ? (
+        // Modo listado: sin imagen individual, toda la fila clickeable
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
           <div>
             {plato.etiqueta && (
-              <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+              <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
                 <Flame className="h-3 w-3 fill-amber-400" />
                 {plato.etiqueta}
               </span>
             )}
-            {plato.etiquetaExtra && (
-              <span className="mb-1.5 ml-1 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
-                {plato.etiquetaExtra}
-              </span>
-            )}
-            <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-amber-400 sm:text-base">
+            <h2 className="text-sm font-bold leading-snug text-white sm:text-base">
               {plato.nombre}
             </h2>
-            <p
-              className={`mt-1 text-xs leading-relaxed text-zinc-400 ${
-                tarjetaExpandida ? "" : "line-clamp-2"
-              }`}
-            >
+            <p className="mt-1 text-xs leading-relaxed text-zinc-400 line-clamp-2">
               {plato.descripcion}
             </p>
-            {tarjetaExpandida && permiteDosSabores && (
-              <SelectorSabores
-                saboresDisponibles={saboresDisponibles}
-                saboresSeleccionados={saboresSeleccionados}
-                onSeleccionarSabor={seleccionarSabor}
-              />
-            )}
             {incluyeSalsasPorDefecto(plato) && (
-              <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
                 <span className="font-semibold text-zinc-300">
                   Salsas gratis:
                 </span>{" "}
@@ -769,29 +751,101 @@ export default function DishCard({
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-zinc-800/60 pt-2">
+          <div className="mt-2 flex items-center justify-between border-t border-zinc-800/60 pt-2">
             <span className="text-base font-extrabold text-amber-400 sm:text-lg">
               S/ {plato.precio.toFixed(2)}
             </span>
-            {!esBebida && (
-              <button
-                type="button"
-                onClick={manejarTogglePersonalizacion}
-                aria-expanded={tarjetaExpandida}
-                aria-controls={`personalizar-plato-${plato.id}`}
-                className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
-              >
-                {tarjetaExpandida ? (
-                  <ChevronUp className="h-4 w-4" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" />
-                )}
-                <span>{tarjetaExpandida ? "Cerrar" : "Personalizar"}</span>
-              </button>
-            )}
+            <span className="text-xs text-zinc-500 uppercase tracking-wider">
+              Tocar para personalizar
+            </span>
           </div>
         </div>
-      </div>
+      ) : (
+        // Modo normal (bebidas y detalle expandido): conserva comportamiento original
+        <div
+          className={`flex min-w-0 items-start gap-3.5 sm:gap-4 ${
+            tarjetaExpandida ? "flex-col" : ""
+          }`}
+        >
+          <div
+            className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 ring-1 ring-white/5 ${
+              tarjetaExpandida
+                ? "aspect-[16/9] w-full xl:aspect-[16/10]"
+                : "h-28 w-28 sm:h-32 sm:w-32"
+            }`}
+          >
+            <img
+              src={plato.imagen}
+              alt={plato.nombre}
+              loading="lazy"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col justify-between">
+            <div>
+              {plato.etiqueta && (
+                <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                  <Flame className="h-3 w-3 fill-amber-400" />
+                  {plato.etiqueta}
+                </span>
+              )}
+              {plato.etiquetaExtra && (
+                <span className="mb-1.5 ml-1 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                  {plato.etiquetaExtra}
+                </span>
+              )}
+              <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-amber-400 sm:text-base">
+                {plato.nombre}
+              </h2>
+              <p
+                className={`mt-1 text-xs leading-relaxed text-zinc-400 ${
+                  tarjetaExpandida ? "" : "line-clamp-2"
+                }`}
+              >
+                {plato.descripcion}
+              </p>
+              {tarjetaExpandida && permiteDosSabores && (
+                <SelectorSabores
+                  saboresDisponibles={saboresDisponibles}
+                  saboresSeleccionados={saboresSeleccionados}
+                  onSeleccionarSabor={seleccionarSabor}
+                />
+              )}
+              {incluyeSalsasPorDefecto(plato) && (
+                <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
+                  <span className="font-semibold text-zinc-300">
+                    Salsas gratis:
+                  </span>{" "}
+                  {SALSAS_POR_DEFECTO.map((salsa) => salsa.nombre).join(" · ")}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between border-t border-zinc-800/60 pt-2">
+              <span className="text-base font-extrabold text-amber-400 sm:text-lg">
+                S/ {plato.precio.toFixed(2)}
+              </span>
+              {!esBebida && (
+                <button
+                  type="button"
+                  onClick={manejarTogglePersonalizacion}
+                  aria-expanded={tarjetaExpandida}
+                  aria-controls={`personalizar-plato-${plato.id}`}
+                  className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+                >
+                  {tarjetaExpandida ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                  <span>{tarjetaExpandida ? "Cerrar" : "Personalizar"}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {esBebida && (
         <div className="mt-3 flex items-center gap-3">

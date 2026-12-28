@@ -744,3 +744,18 @@ export const PLATOS = [
     imagen: chichaMoradaJarraImage,
   },
 ];
+
+// 5. Imagen de portada por categoría de comida (1 foto representativa cada una)
+export const IMAGENES_CATEGORIA = {
+  Combinados: combinadoConPolloImage,
+  Chaufas: arrozChaufaDePolloImage,
+  Tallarines: tallarinConPolloImage,
+  Aeropuertos: aeropuertoDePolloImage,
+  Sopas: sopaWantanDePolloImage,
+  "Platos a la Carta": lomoSaltadoImage,
+  "Platos Salados": polloCrunchConVerdurasImage,
+  "Alitas Mixtas": alitasKaypiImage,
+  "Pollo a la Brasa": unOctavoDePolloImage,
+  "Platos Dulces": polloConTamarindoImage,
+  Entradas: wantanFritoImage,
+};
