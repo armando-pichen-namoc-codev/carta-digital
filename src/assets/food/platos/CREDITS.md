@@ -24,7 +24,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 17 | `tallarin-con-chancho.png` | Tallarín con chancho | Tallarin saltado criollo.jpg | MiguelAlanCS | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tallarin_saltado_criollo.jpg |
 | 18 | `tallarin-con-langostino.png` | Tallarín con langostino | Tallarín saltado a la criolla.jpg | MiguelAlanCS | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Tallar%C3%ADn_saltado_a_la_criolla.jpg |
 | 19 | `tallarin-especial.png` | Tallarín especial | Ceremonia de certificación Restaurantes Saludables 2018 (66).jpg | Municipalidad de Miraflores | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Ceremonia_de_certificaci%C3%B3n_Restaurantes_Saludables_2018_(66).jpg |
-| 20 | `tallarin-40x40.png` | Tallarín 40 x 40 | Campo de Marte MISTURA 2012 Lima Peru 022.jpg | Ianyou78 | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Campo_de_Marte_MISTURA_2012_Lima_Peru_022.jpg |
+| 20 | `tallarin-40x40.png` | Tallarín 40 x 40 | Campo de Marte MISTURA 2012 Lima Peru 022.jpg | Ianyou78 | CC BY-SA 3.0 | Foto proporcionada por el local (WhatsApp) |
 | 21 | `tallarin-con-pollo-dos-alitas.png` | Tallarín con pollo + 2 alitas | Chifa2.jpg | Miguel Alan Córdova Silva | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File%3AChifa2.jpg |
 | 22 | `aeropuerto-de-pollo.png` | Aeropuerto de pollo | Aeropuerto 30042010.JPG | Dtarazona | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aeropuerto_30042010.JPG |
 | 23 | `aeropuerto-de-carne.png` | Aeropuerto de carne | Aeropuerto Chifa 20052009.jpg | Dtarazona | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aeropuerto_Chifa_20052009.jpg |
