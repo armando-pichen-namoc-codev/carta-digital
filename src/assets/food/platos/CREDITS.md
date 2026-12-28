@@ -73,7 +73,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 66 | `wantan-frito.png` | Wantan frito | Fried Wontons with Sweet Chili Sauce.jpg | Ceeseven | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fried_Wontons_with_Sweet_Chili_Sauce.jpg |
 | 67 | `inca-kola-personal.png` | Gaseosa personal Inca Kola | Inca Kola Gordita 191207.JPG | Dtarazona | CC BY-SA 3.0 | Imagen proporcionada por el local |
 | 68 | `coca-cola-personal.png` | Gaseosa personal Coca-Cola | Coca-Cola glass bottle.jpg | Oleg Yunakov | CC BY-SA 4.0 | Imagen proporcionada por el local |
-| 69 | `cebada-jarra.png` | Cebada, jarra de un litro | Phiri de maíz con refresco de cebada.jpg | MikaDeViacha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Phiri_de_ma%C3%ADz_con_refresco_de_cebada.jpg |
+| 69 | `cebada-jarra.png` | Cebada, jarra de un litro | Phiri de maíz con refresco de cebada.jpg | MikaDeViacha | CC BY-SA 4.0 | Imagen proporcionada por el local |
 | 70 | `chicha-morada-jarra.png` | Chicha morada, jarra de un litro | Chicha Morada 2017.jpg | young shanahan from Bogotá, Colombia | CC BY 2.0 | Imagen proporcionada por el local |
 | 71 | `mostrito-acevichado.png` | Mostrito acevichado | Foto proporcionada por el local (WhatsApp) | — | — | — |
 | 72 | `aeropuerto-premium.png` | Aeropuerto premium | Foto proporcionada por el local (WhatsApp) | — | — | — |
