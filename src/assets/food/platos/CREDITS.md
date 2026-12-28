@@ -60,10 +60,10 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 53 | `un-cuarto-de-pollo.png` | 1/4 de pollo | Un cuarto de Pollo a la Brasa.JPG | Dtarazona | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Un_cuarto_de_Pollo_a_la_Brasa.JPG |
 | 54 | `medio-pollo.png` | 1/2 de pollo | Tu casa pollo a la brasa.jpg | Krista | CC BY 2.0 | https://commons.wikimedia.org/wiki/File%3ATu_casa_pollo_a_la_brasa.jpg |
 | 55 | `un-pollo.png` | 1 pollo | El pollo a la brasa es el plato más consumido en Lima.png | Blas2025wiki | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:El_pollo_a_la_brasa_es_el_plato_m%C3%A1s_consumido_en_Lima.png |
-| 56 | `mostrito-de-octavo.png` | Mostrito de octavo | Pollo a la brasa con arroz.jpg | User:MiguelAlanCS | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Pollo_a_la_brasa_con_arroz.jpg |
-| 57 | `mostro-de-cuarto.png` | Mostro de cuarto | Rotisserie chicken (26860655431).jpg | T.Tseng | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Rotisserie_chicken_(26860655431).jpg |
-| 58 | `mostrito-de-alitas-kaypi.png` | Mostrito de alitas kaypi | Wingstop chicken and chips.jpg | VulcanSphere | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Wingstop_chicken_and_chips.jpg |
-| 59 | `mostro-de-alitas-kaypi.png` | Mostro de alitas kaypi | Chicken wings at West Side Story in May 2025.jpg | JIP | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Chicken_wings_at_West_Side_Story_in_May_2025.jpg |
+| 56 | `mostrito-de-octavo.png` | Mostrito de octavo | Pollo a la brasa con arroz.jpg | User:MiguelAlanCS | CC BY-SA 4.0 | Foto proporcionada por el local (WhatsApp) |
+| 57 | `mostro-de-cuarto.png` | Mostro de cuarto | Rotisserie chicken (26860655431).jpg | T.Tseng | CC BY 2.0 | Foto proporcionada por el local (WhatsApp) |
+| 58 | `mostrito-de-alitas-kaypi.png` | Mostrito de alitas kaypi | Wingstop chicken and chips.jpg | VulcanSphere | CC BY 4.0 | Foto proporcionada por el local (WhatsApp) |
+| 59 | `mostro-de-alitas-kaypi.png` | Mostro de alitas kaypi | Chicken wings at West Side Story in May 2025.jpg | JIP | CC BY-SA 4.0 | Foto proporcionada por el local (WhatsApp) |
 | 60 | `pollo-con-tamarindo.png` | Pollo con tamarindo | Meals of Bulacan Sautéed Chicken with Banana Flowers - Tamarind Sauce.jpg | FBenjr123 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Meals_of_Bulacan_Saut%C3%A9ed_Chicken_with_Banana_Flowers_-_Tamarind_Sauce.jpg |
 | 61 | `tipakay.png` | Tipakay | Comida china en restaurante Imperial King, Mexicali 03.jpg | ProtoplasmaKid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Comida_china_en_restaurante_Imperial_King,_Mexicali_03.jpg |
 | 62 | `pollo-crunch-pina-durazno.png` | Pollo crunch con piña y durazno | Chicken and pineapple red bell peppers.jpg | P1898 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Chicken_and_pineapple_red_bell_peppers.jpg |
