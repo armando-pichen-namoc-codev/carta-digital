@@ -492,19 +492,19 @@ export default function DishCard({
       id={`plato-${plato.id}`}
       className={`group self-start rounded-[1.4rem] border bg-zinc-900 p-3.5 shadow-lg shadow-black/10 transition-colors duration-300 ease-out hover:bg-zinc-800 sm:p-4 ${
         tarjetaExpandida
-          ? "scroll-mt-40 border-orange-500/60 xl:col-span-2 xl:grid xl:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.15fr)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-6 xl:gap-y-5"
+          ? "scroll-mt-40 border-orange-500/60 xl:col-span-2 xl:grid xl:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-6"
           : "border-zinc-800 hover:border-orange-500/40"
       }`}
     >
       <div
         className={`flex min-w-0 items-start gap-3.5 sm:gap-4 ${
-          tarjetaExpandida ? "flex-col xl:contents" : ""
+          tarjetaExpandida ? "flex-col" : ""
         }`}
       >
         <div
           className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 ring-1 ring-white/5 ${
             tarjetaExpandida
-              ? "aspect-[16/9] w-full xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:aspect-[16/10]"
+              ? "aspect-[16/9] w-full xl:aspect-[16/10]"
               : "h-28 w-28 sm:h-32 sm:w-32"
           }`}
         >
@@ -516,11 +516,7 @@ export default function DishCard({
           />
         </div>
 
-        <div
-          className={`flex min-w-0 flex-1 flex-col justify-between ${
-            tarjetaExpandida ? "xl:col-start-2 xl:row-start-1" : ""
-          }`}
-        >
+        <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
             {plato.etiqueta && (
               <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
@@ -619,12 +615,7 @@ export default function DishCard({
         </div>
       )}
 
-      <div
-        id={`personalizar-plato-${plato.id}`}
-        className={`min-w-0 ${
-          tarjetaExpandida ? "xl:col-start-2 xl:row-start-2" : ""
-        }`}
-      >
+      <div id={`personalizar-plato-${plato.id}`} className="min-w-0">
         {tarjetaExpandida && (
           <PersonalizacionPlato
             key={`${plato.id}-${itemEnEdicion?.cartItemId || "nuevo"}`}
