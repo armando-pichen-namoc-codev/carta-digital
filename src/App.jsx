@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { SearchX } from "lucide-react";
-import { PLATOS } from "./data/menuData";
+import { PLATOS, CATEGORIAS, IMAGENES_CATEGORIA } from "./data/menuData";
 import Header from "./Components/Header";
 import DishSearch from "./Components/DishSearch";
 import DishCard from "./Components/DishCard";
@@ -68,6 +68,26 @@ export default function App() {
         categoriaActiva === "Todos" || plato.categoria === categoriaActiva
     );
   }, [categoriaActiva, hayBusqueda, platosPorTexto]);
+
+  const platosComidaAgrupados = useMemo(() => {
+    const ordenCategoriasComida = CATEGORIAS.filter(
+      (c) => c !== "Todos" && c !== "Bebidas"
+    );
+    const grupos = {};
+    platosFiltrados
+      .filter((p) => p.categoria !== "Bebidas")
+      .forEach((p) => {
+        if (!grupos[p.categoria]) grupos[p.categoria] = [];
+        grupos[p.categoria].push(p);
+      });
+    return ordenCategoriasComida
+      .filter((c) => grupos[c] && grupos[c].length > 0)
+      .map((c) => ({ categoria: c, platos: grupos[c] }));
+  }, [platosFiltrados]);
+
+  const platosBebida = useMemo(() => {
+    return platosFiltrados.filter((p) => p.categoria === "Bebidas");
+  }, [platosFiltrados]);
 
   const actualizarBusqueda = (texto) => {
     setBusqueda(texto);
@@ -255,43 +275,121 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-3.5 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">
-              {platosFiltrados.map((plato) => (
-                <DishCard
-                  key={`${plato.id}-${
-                    itemEnEdicion?.platoId === plato.id
-                      ? itemEnEdicion.cartItemId
-                      : "nuevo"
-                  }`}
-                  plato={plato}
-                  isExpanded={platoExpandidoId === plato.id}
-                  itemEnEdicion={
-                    itemEnEdicion?.platoId === plato.id ? itemEnEdicion : null
-                  }
-                  onToggle={() => {
-                    if (platoExpandidoId === plato.id) {
-                      if (itemEnEdicion?.platoId === plato.id) {
-                        cancelarEdicion();
-                      } else {
-                        setPlatoExpandidoId(null);
-                      }
-                    } else {
-                      if (itemEnEdicion) {
-                        setItemEnEdicion(null);
-                        setFiltrosAntesDeEditar(null);
-                      }
-                      setPlatoExpandidoId(plato.id);
-                    }
-                  }}
-                  onAddToCart={(item) => {
-                    agregarAlCarrito(item);
-                    setMensajeCarrito(
-                      `Se agregó ${item.cantidad} ${item.cantidad === 1 ? "unidad" : "unidades"} de ${item.nombre} al pedido.`
-                    );
-                  }}
-                  onUpdateCartItem={guardarEdicionCarrito}
-                />
+            <div className="grid grid-cols-1 gap-6 sm:gap-8">
+              {/* Comidas agrupadas por categoría con imagen de portada */}
+              {platosComidaAgrupados.map(({ categoria, platos: platosCategoria }) => (
+                <section key={categoria} className="min-w-0">
+                  <div className="relative mb-3 rounded-[1.4rem] overflow-hidden border border-zinc-800 bg-zinc-900">
+                    <img
+                      src={IMAGENES_CATEGORIA[categoria]}
+                      alt={categoria}
+                      className="w-full h-48 object-cover sm:h-56"
+                    />
+                    <div className="absolute inset-0 flex items-end p-4 sm:p-6 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+                      <h2 className="text-base font-bold text-white sm:text-xl">
+                        {categoria}
+                      </h2>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2 sm:gap-3">
+                    {platosCategoria.map((plato) => (
+                      <DishCard
+                        key={plato.id}
+                        plato={plato}
+                        isExpanded={platoExpandidoId === plato.id}
+                        itemEnEdicion={
+                          itemEnEdicion?.platoId === plato.id
+                            ? itemEnEdicion
+                            : null
+                        }
+                        enListado={true}
+                        onClickPlato={() => {
+                          if (itemEnEdicion) {
+                            setItemEnEdicion(null);
+                            setFiltrosAntesDeEditar(null);
+                          }
+                          setPlatoExpandidoId(plato.id);
+                        }}
+                        onToggle={() => {
+                          if (platoExpandidoId === plato.id) {
+                            if (itemEnEdicion?.platoId === plato.id) {
+                              cancelarEdicion();
+                            } else {
+                              setPlatoExpandidoId(null);
+                            }
+                          } else {
+                            if (itemEnEdicion) {
+                              setItemEnEdicion(null);
+                              setFiltrosAntesDeEditar(null);
+                            }
+                            setPlatoExpandidoId(plato.id);
+                          }
+                        }}
+                        onAddToCart={(item) => {
+                          agregarAlCarrito(item);
+                          setMensajeCarrito(
+                            `Se agregó ${item.cantidad} ${
+                              item.cantidad === 1 ? "unidad" : "unidades"
+                            } de ${item.nombre} al pedido.`
+                          );
+                        }}
+                        onUpdateCartItem={guardarEdicionCarrito}
+                      />
+                    ))}
+                  </div>
+                </section>
               ))}
+
+              {/* Bebidas: tarjetas individuales con compra rápida directa */}
+              {platosBebida.length > 0 && (
+                <section className="min-w-0">
+                  <h2 className="mb-3 text-base font-bold text-zinc-200 sm:text-lg">
+                    Bebidas
+                  </h2>
+                  <div className="grid grid-cols-1 gap-3.5 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">
+                    {platosBebida.map((plato) => (
+                      <DishCard
+                        key={`${plato.id}-${
+                          itemEnEdicion?.platoId === plato.id
+                            ? itemEnEdicion.cartItemId
+                            : "nuevo"
+                        }`}
+                        plato={plato}
+                        isExpanded={platoExpandidoId === plato.id}
+                        itemEnEdicion={
+                          itemEnEdicion?.platoId === plato.id
+                            ? itemEnEdicion
+                            : null
+                        }
+                        onToggle={() => {
+                          if (platoExpandidoId === plato.id) {
+                            if (itemEnEdicion?.platoId === plato.id) {
+                              cancelarEdicion();
+                            } else {
+                              setPlatoExpandidoId(null);
+                            }
+                          } else {
+                            if (itemEnEdicion) {
+                              setItemEnEdicion(null);
+                              setFiltrosAntesDeEditar(null);
+                            }
+                            setPlatoExpandidoId(plato.id);
+                          }
+                        }}
+                        onAddToCart={(item) => {
+                          agregarAlCarrito(item);
+                          setMensajeCarrito(
+                            `Se agregó ${item.cantidad} ${
+                              item.cantidad === 1 ? "unidad" : "unidades"
+                            } de ${item.nombre} al pedido.`
+                          );
+                        }}
+                        onUpdateCartItem={guardarEdicionCarrito}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </main>

@@ -30,12 +30,11 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
               : "Sin salsas"
           }`
         : "";
-      const detalleNota = item.nota ? `\n   📝 _Nota: ${item.nota}_` : "";
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);
 
-      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}${detalleSalsasPorDefecto}\n   💵 Subtotal: S/ ${subtotalItem}${detalleNota}`;
+      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}${detalleSalsasPorDefecto}\n   💵 Subtotal: S/ ${subtotalItem}`;
     })
     .join("\n");
   let bloqueEntrega = "";

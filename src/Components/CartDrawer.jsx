@@ -274,12 +274,6 @@ export default function CartDrawer({
                           )}
                         </div>
                       )}
-                      {item.nota && (
-                        <p className="mt-0.5 truncate text-[11px] italic text-zinc-400">
-                          "{item.nota}"
-                        </p>
-                      )}
-
                       <div className="flex items-center justify-between mt-2.5">
                         <span className="text-sm font-extrabold text-amber-400">
                           S/ {(item.precioUnitario * item.cantidad).toFixed(2)}
