@@ -27,7 +27,32 @@ function PersonalizacionPlato({
   const esBebida = plato.categoria === "Bebidas";
   const ofreceSalsasPorDefecto =
     !esBebida && incluyeSalsasPorDefecto(plato);
+  const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
+  const permiteDosSabores = saboresDisponibles.length >= 2;
+  const saboresIniciales = (() => {
+    if (!permiteDosSabores) return [];
+    const guardados = itemEnEdicion?.sabores;
+    if (Array.isArray(guardados) && guardados.length === 2) {
+      const ids = guardados
+        .map(
+          (valor) =>
+            saboresDisponibles.find(
+              (opcion) => opcion.id === valor || opcion.nombre === valor
+            )?.id
+        )
+        .filter(Boolean);
+      if (ids.length === 2) return ids;
+    }
+    return [saboresDisponibles[0].id, saboresDisponibles[1].id];
+  })();
+  const [saboresSeleccionados, setSaboresSeleccionados] =
+    useState(saboresIniciales);
+  const hayPicanteEntreSabores =
+    permiteDosSabores && saboresSeleccionados.includes("picantes");
+  const picanteOculto = permiteDosSabores && !hayPicanteEntreSabores;
+
   const [indicePicante, setIndicePicante] = useState(() => {
+    if (hayPicanteEntreSabores) return NIVELES_PICANTE.length - 1;
     const indice = NIVELES_PICANTE.indexOf(itemEnEdicion?.picante);
     return indice >= 0 ? indice : 0;
   });
@@ -50,6 +75,15 @@ function PersonalizacionPlato({
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
   const picante = NIVELES_PICANTE[indicePicante];
+  const picanteFinal = picanteOculto ? null : picante;
+  const nombresSaboresSeleccionados = permiteDosSabores
+    ? saboresSeleccionados
+        .map(
+          (id) =>
+            saboresDisponibles.find((opcion) => opcion.id === id)?.nombre
+        )
+        .filter(Boolean)
+    : undefined;
   const extrasAplicados = esBebida
     ? []
     : EXTRAS.filter((opcion) => extrasSeleccionados.includes(opcion.id));
@@ -79,6 +113,19 @@ function PersonalizacionPlato({
     );
   };
 
+  const seleccionarSabor = (indiceSabor, idSabor) => {
+    const nuevosSabores = [...saboresSeleccionados];
+    const otroIndice = indiceSabor === 0 ? 1 : 0;
+    if (nuevosSabores[otroIndice] === idSabor) {
+      nuevosSabores[otroIndice] = nuevosSabores[indiceSabor];
+    }
+    nuevosSabores[indiceSabor] = idSabor;
+    setSaboresSeleccionados(nuevosSabores);
+    if (nuevosSabores.includes("picantes")) {
+      setIndicePicante(NIVELES_PICANTE.length - 1);
+    }
+  };
+
   const handleAgregar = () => {
     const claveSalsas = ofreceSalsasPorDefecto
       ? `-${salsasPorDefectoIds.join(",")}`
@@ -87,15 +134,19 @@ function PersonalizacionPlato({
       extrasAplicados.length > 0
         ? `-${extrasAplicados.map((extra) => extra.id).join(",")}`
         : "";
+    const claveSabores = permiteDosSabores
+      ? `-${saboresSeleccionados.join(",")}`
+      : "";
     const item = {
       cartItemId: esBebida
         ? `${plato.id}-bebida-${nota.trim()}`
-        : `${plato.id}-${picante}${claveSalsas}${claveExtras}-${nota.trim()}`,
+        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}-${nota.trim()}`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
       imagen: plato.imagen,
-      picante: esBebida ? null : picante,
+      picante: esBebida ? null : picanteFinal,
+      sabores: nombresSaboresSeleccionados,
       extras: extrasAplicados,
       salsasPorDefecto: ofreceSalsasPorDefecto
         ? salsasPorDefecto
@@ -122,7 +173,58 @@ function PersonalizacionPlato({
           : "mt-4 gap-x-5 gap-y-4 border-t border-zinc-800 pt-4 sm:grid-cols-2 xl:mt-0 xl:rounded-2xl xl:border xl:border-zinc-800/80 xl:bg-zinc-900/75 xl:p-4"
       }`}
     >
-      <fieldset className="min-w-0" hidden={esBebida}>
+      {permiteDosSabores && (
+        <fieldset className="min-w-0 sm:col-span-2">
+          <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <Sparkles
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-amber-400"
+            />
+            Elige tus 2 sabores
+          </legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {[0, 1].map((indiceSabor) => (
+              <div
+                key={indiceSabor}
+                className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5"
+              >
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                  Sabor {indiceSabor + 1}
+                </p>
+                <div
+                  role="group"
+                  aria-label={`Sabor ${indiceSabor + 1}`}
+                  className="grid grid-cols-3 gap-1.5"
+                >
+                  {saboresDisponibles.map((opcion) => {
+                    const seleccionado =
+                      saboresSeleccionados[indiceSabor] === opcion.id;
+                    return (
+                      <button
+                        key={opcion.id}
+                        type="button"
+                        aria-pressed={seleccionado}
+                        onClick={() =>
+                          seleccionarSabor(indiceSabor, opcion.id)
+                        }
+                        className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg border px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors duration-200 ease-out sm:text-xs ${
+                          seleccionado
+                            ? "border-orange-500 bg-orange-500/15 text-white"
+                            : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-orange-500/50 hover:text-white"
+                        }`}
+                      >
+                        {opcion.nombre}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset className="min-w-0" hidden={esBebida || picanteOculto}>
         <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
           <Flame aria-hidden="true" className="h-3.5 w-3.5 text-red-500" />
           Nivel de picante

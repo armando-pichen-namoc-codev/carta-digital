@@ -249,7 +249,10 @@ export default function CartDrawer({
                       </h3>
                       {item.categoria !== "Bebidas" && (
                         <div className="mt-0.5 text-[11px] text-zinc-400">
-                          <p>{item.picante}</p>
+                          {item.sabores?.length > 0 && (
+                            <p>Sabores: {item.sabores.join(" + ")}</p>
+                          )}
+                          {item.picante && <p>{item.picante}</p>}
                           {item.extras?.length > 0 && (
                             <p>
                               Extras:{" "}

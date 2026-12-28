@@ -110,6 +110,13 @@ export const EXTRAS = [
   },
 ];
 
+// Sabores a escoger para "Alitas en dos sabores".
+export const SABORES_ALITAS_DOS_SABORES = [
+  { id: "picantes", nombre: "Picantes" },
+  { id: "acevichadas", nombre: "Acevichadas" },
+  { id: "tamarindo", nombre: "Tamarindo" },
+];
+
 // Salsas que se incluyen por defecto en los platos (no en bebidas).
 export const SALSAS_POR_DEFECTO = [
   { id: "aji", nombre: "Ají" },
@@ -547,6 +554,7 @@ export const PLATOS = [
     descripcion:
       "Alitas de pollo en dos sabores a escoger: picantes, acevichadas o en salsa de tamarindo.",
     imagen: alitasEnDosSaboresImage,
+    sabores: SABORES_ALITAS_DOS_SABORES,
   },
   {
     id: 50,

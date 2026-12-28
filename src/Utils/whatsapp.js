@@ -14,9 +14,15 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
               )
               .join(", ")}`
           : "";
+      const detalleSabores =
+        !esBebida && Array.isArray(item.sabores) && item.sabores.length > 0
+          ? `\n   🍗 Sabores: ${item.sabores.join(" + ")}`
+          : "";
+      const detallePicante =
+        !esBebida && item.picante ? `\n   🌶️ Picante: ${item.picante}` : "";
       const detalleOpciones = esBebida
         ? ""
-        : `\n   🌶️ Picante: ${item.picante}${detalleExtras}`;
+        : `${detalleSabores}${detallePicante}${detalleExtras}`;
       const detalleSalsasPorDefecto = Array.isArray(item.salsasPorDefecto)
         ? `\n   🥫 Salsas gratis: ${
             item.salsasPorDefecto.length > 0
