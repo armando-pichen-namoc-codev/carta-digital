@@ -65,7 +65,7 @@ y se usan bajo sus respectivas licencias libres. Cada archivo fue recortado, opt
 | 58 | `mostrito-de-alitas-kaypi.png` | Mostrito de alitas kaypi | Wingstop chicken and chips.jpg | VulcanSphere | CC BY 4.0 | Foto proporcionada por el local (WhatsApp) |
 | 59 | `mostro-de-alitas-kaypi.png` | Mostro de alitas kaypi | Chicken wings at West Side Story in May 2025.jpg | JIP | CC BY-SA 4.0 | Foto proporcionada por el local (WhatsApp) |
 | 60 | `pollo-con-tamarindo.png` | Pollo con tamarindo | Meals of Bulacan Sautéed Chicken with Banana Flowers - Tamarind Sauce.jpg | FBenjr123 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Meals_of_Bulacan_Saut%C3%A9ed_Chicken_with_Banana_Flowers_-_Tamarind_Sauce.jpg |
-| 61 | `tipakay.png` | Tipakay | Comida china en restaurante Imperial King, Mexicali 03.jpg | ProtoplasmaKid | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Comida_china_en_restaurante_Imperial_King,_Mexicali_03.jpg |
+| 61 | `tipakay.png` | Tipakay | Comida china en restaurante Imperial King, Mexicali 03.jpg | ProtoplasmaKid | CC BY-SA 4.0 | Foto proporcionada por el local (WhatsApp) |
 | 62 | `pollo-crunch-pina-durazno.png` | Pollo crunch con piña y durazno | Chicken and pineapple red bell peppers.jpg | P1898 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Chicken_and_pineapple_red_bell_peppers.jpg |
 | 63 | `kam-lu-wantan.png` | Kam lu wantan | Kam lu wantan.JPG | Dtarazona | Public domain | https://commons.wikimedia.org/wiki/File:Kam_lu_wantan.JPG |
 | 64 | `docena-wantan-frito.png` | Una docena de wantan frito | Wantan frito.jpg | HugoMon | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File%3AWantan_frito.jpg |
