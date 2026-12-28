@@ -18,7 +18,7 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
         ? ""
         : `\n   🌶️ Picante: ${item.picante}${detalleExtras}`;
       const detalleSalsasPorDefecto = Array.isArray(item.salsasPorDefecto)
-        ? `\n   🥫 Salsas integradas: ${
+        ? `\n   🥫 Salsas gratis: ${
             item.salsasPorDefecto.length > 0
               ? item.salsasPorDefecto.join(", ")
               : "Sin salsas"
