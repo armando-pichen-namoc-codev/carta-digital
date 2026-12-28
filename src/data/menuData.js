@@ -544,7 +544,8 @@ export const PLATOS = [
     nombre: "Alitas en dos sabores",
     categoria: "Alitas Mixtas",
     precio: 18.0,
-    descripcion: "Alitas de pollo en dos sabores a elección.",
+    descripcion:
+      "Alitas de pollo en dos sabores a escoger: picantes, acevichadas o en salsa de tamarindo.",
     imagen: alitasEnDosSaboresImage,
   },
   {
