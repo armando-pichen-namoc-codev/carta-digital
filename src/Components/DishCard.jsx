@@ -46,7 +46,7 @@ function PersonalizacionPlato({
     }
     return SALSAS_POR_DEFECTO.map((opcion) => opcion.id);
   });
-  const [nota, setNota] = useState(itemEnEdicion?.nota || "");
+  const nota = itemEnEdicion?.nota || "";
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
   const picante = NIVELES_PICANTE[indicePicante];
@@ -310,28 +310,6 @@ function PersonalizacionPlato({
           })}
         </div>
       </fieldset>
-
-      <details className={`min-w-0 ${esBebida ? "" : "sm:col-span-2"}`}>
-        <summary className="cursor-pointer list-none text-xs font-semibold text-zinc-400 transition-colors duration-200 ease-out hover:text-white [&::-webkit-details-marker]:hidden">
-          <span>
-            + Agregar indicaciones para {esBebida ? "la bebida" : "cocina"}
-          </span>
-          <span className="ml-1 font-normal text-zinc-500">(opcional)</span>
-        </summary>
-        <textarea
-          value={nota}
-          onChange={(event) => setNota(event.target.value)}
-          rows={2}
-          maxLength={180}
-          placeholder={
-            esBebida
-              ? "Ej.: poco hielo, sin azúcar..."
-              : "Ej.: retirar cebolla china, salsa aparte..."
-          }
-          aria-label="Indicaciones para cocina"
-          className="mt-2 w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white outline-none transition placeholder:text-zinc-500 focus:border-orange-500 sm:text-sm"
-        />
-      </details>
 
       <div
         className={`flex min-w-0 items-center justify-between gap-3 ${
