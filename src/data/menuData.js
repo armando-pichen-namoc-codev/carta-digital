@@ -359,6 +359,15 @@ export const PLATOS = [
     descripcion: "Arroz chaufa al wok especial con huevo y papas fritas.",
     imagen: aeropuertoEspecialImage,
   },
+  {
+    id: 72,
+    nombre: "Aeropuerto premium",
+    categoria: "Aeropuertos",
+    precio: 20.0,
+    descripcion:
+      "Arroz chaufa al wok premium con carnes seleccionadas, huevo y papas fritas.",
+    imagen: aeropuertoEspecialImage,
+  },
 
   // ── SOPAS ───────────────────────────────────────────────────
   {
