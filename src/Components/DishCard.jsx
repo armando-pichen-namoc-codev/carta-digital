@@ -115,10 +115,6 @@ function PersonalizacionPlato({
 
   const seleccionarSabor = (indiceSabor, idSabor) => {
     const nuevosSabores = [...saboresSeleccionados];
-    const otroIndice = indiceSabor === 0 ? 1 : 0;
-    if (nuevosSabores[otroIndice] === idSabor) {
-      nuevosSabores[otroIndice] = nuevosSabores[indiceSabor];
-    }
     nuevosSabores[indiceSabor] = idSabor;
     setSaboresSeleccionados(nuevosSabores);
     if (nuevosSabores.includes("picantes")) {
@@ -167,34 +163,34 @@ function PersonalizacionPlato({
 
   return (
     <div
-      className={`soft-reveal grid w-full ${
+      className={`soft-reveal grid w-full grid-cols-1 ${
         esBebida
-          ? "mt-3 grid-cols-1 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3"
-          : "mt-4 gap-x-5 gap-y-4 border-t border-zinc-800 pt-4 sm:grid-cols-2 xl:mt-0 xl:rounded-2xl xl:border xl:border-zinc-800/80 xl:bg-zinc-900/75 xl:p-4"
+          ? "mt-3 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/50 p-3"
+          : "mt-4 gap-y-6 border-t border-zinc-800 pt-4 xl:mt-0 xl:rounded-2xl xl:border xl:border-zinc-800/80 xl:bg-zinc-900/75 xl:p-5"
       }`}
     >
       {permiteDosSabores && (
-        <fieldset className="min-w-0 sm:col-span-2">
-          <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <fieldset className="min-w-0">
+          <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
             <Sparkles
               aria-hidden="true"
               className="h-3.5 w-3.5 text-amber-400"
             />
             Elige tus 2 sabores
           </legend>
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3">
             {[0, 1].map((indiceSabor) => (
               <div
                 key={indiceSabor}
-                className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5"
+                className="min-w-0 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 sm:p-3.5"
               >
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                   Sabor {indiceSabor + 1}
                 </p>
                 <div
                   role="group"
                   aria-label={`Sabor ${indiceSabor + 1}`}
-                  className="grid grid-cols-3 gap-1.5"
+                  className="grid grid-cols-3 gap-2"
                 >
                   {saboresDisponibles.map((opcion) => {
                     const seleccionado =
@@ -207,7 +203,7 @@ function PersonalizacionPlato({
                         onClick={() =>
                           seleccionarSabor(indiceSabor, opcion.id)
                         }
-                        className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg border px-1.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-colors duration-200 ease-out sm:text-xs ${
+                        className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-2 py-2.5 text-center text-xs font-semibold leading-snug transition-colors duration-200 ease-out ${
                           seleccionado
                             ? "border-orange-500 bg-orange-500/15 text-white"
                             : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-orange-500/50 hover:text-white"
@@ -224,8 +220,11 @@ function PersonalizacionPlato({
         </fieldset>
       )}
 
-      <fieldset className="min-w-0" hidden={esBebida || picanteOculto}>
-        <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+      <fieldset
+        className="min-w-0"
+        hidden={esBebida || picanteOculto}
+      >
+        <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
           <Flame aria-hidden="true" className="h-3.5 w-3.5 text-red-500" />
           Nivel de picante
         </legend>
@@ -288,8 +287,8 @@ function PersonalizacionPlato({
             );
           })}
         </div>
-        <div className="mt-3">
-          <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
+        <div className="mt-4">
+          <div className="mb-2.5 flex items-center justify-between gap-2 text-xs">
             <label
               htmlFor={`nivel-picante-${plato.id}`}
               className="font-semibold text-zinc-400"
@@ -330,17 +329,17 @@ function PersonalizacionPlato({
 
       {ofreceSalsasPorDefecto && (
         <fieldset className="min-w-0">
-          <legend className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
             <Check
               aria-hidden="true"
               className="h-3.5 w-3.5 text-emerald-400"
             />
             Salsas gratis
           </legend>
-          <p className="mb-2 text-[11px] leading-relaxed text-zinc-400">
+          <p className="mb-3 text-xs leading-relaxed text-zinc-400">
             Van incluidas. Toca una salsa para quitarla o volver a agregarla.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {SALSAS_POR_DEFECTO.map((opcion) => {
               const seleccionada = salsasPorDefectoIds.includes(opcion.id);
               return (
@@ -349,7 +348,7 @@ function PersonalizacionPlato({
                   type="button"
                   aria-pressed={seleccionada}
                   onClick={() => alternarSalsaPorDefecto(opcion.id)}
-                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ease-out ${
+                  className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-200 ease-out ${
                     seleccionada
                       ? "border-amber-400/60 bg-amber-400/10 text-white"
                       : "border-zinc-800 bg-zinc-950 text-zinc-400 line-through hover:border-zinc-700"
@@ -369,18 +368,15 @@ function PersonalizacionPlato({
         </fieldset>
       )}
 
-      <fieldset
-        className={`min-w-0 ${ofreceSalsasPorDefecto ? "sm:col-span-2" : ""}`}
-        hidden={esBebida}
-      >
-        <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+      <fieldset className="min-w-0" hidden={esBebida}>
+        <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
           <Sparkles
             aria-hidden="true"
             className="h-3.5 w-3.5 text-amber-400"
           />
           Extras
         </legend>
-        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
           {EXTRAS.map((opcion) => {
             const seleccionado = extrasSeleccionados.includes(opcion.id);
             return (
@@ -389,7 +385,7 @@ function PersonalizacionPlato({
                 type="button"
                 aria-pressed={seleccionado}
                 onClick={() => alternarExtra(opcion.id)}
-                className={`flex min-h-14 flex-col items-start justify-center rounded-xl border px-2.5 py-2 text-left text-xs leading-tight transition-colors duration-200 ease-out sm:text-sm ${
+                className={`flex min-h-16 flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left text-xs leading-tight transition-colors duration-200 ease-out sm:text-sm ${
                   seleccionado
                     ? "border-orange-500 bg-orange-500/10 font-semibold text-white"
                     : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-orange-500/50"
@@ -413,11 +409,7 @@ function PersonalizacionPlato({
         </div>
       </fieldset>
 
-      <div
-        className={`flex min-w-0 items-center justify-between gap-3 ${
-          esBebida ? "" : "sm:col-span-2"
-        }`}
-      >
+      <div className="flex min-w-0 items-center justify-between gap-3">
         <div className="flex items-center rounded-xl border border-zinc-800 bg-zinc-950 p-1">
           <button
             type="button"
