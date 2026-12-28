@@ -15,7 +15,10 @@ export default function CartBar({ totalItems, subtotal, onOpenCart }) {
         <div className="flex items-center gap-3">
           <div className="relative rounded-xl bg-black/20 p-2">
             <ShoppingBag className="h-5 w-5 text-white" />
-            <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-extrabold text-black shadow">
+            <span
+              key={totalItems}
+              className="cart-pop absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[11px] font-extrabold tabular-nums text-black shadow"
+            >
               {totalItems}
             </span>
           </div>
@@ -24,7 +27,7 @@ export default function CartBar({ totalItems, subtotal, onOpenCart }) {
             <p className="text-[11px] font-medium text-white/80 sm:text-xs">
               {totalItems === 1 ? "1 plato en tu pedido" : `${totalItems} platos en tu pedido`}
             </p>
-            <p className="text-base leading-tight font-extrabold tracking-tight text-amber-400 sm:text-lg">
+            <p className="text-base leading-tight font-extrabold tracking-tight tabular-nums text-amber-400 sm:text-lg">
               S/ {subtotal.toFixed(2)}
             </p>
           </div>

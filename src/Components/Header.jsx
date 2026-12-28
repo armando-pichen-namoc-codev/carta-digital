@@ -3,8 +3,8 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { INFO_LOCAL, CATEGORIAS } from "../data/menuData";
 import logoJayso from "../assets/logo-jaysol.png";
 
-// Dos filas de botones (32px cada uno) más el gap de 8px.
-const ALTURA_CATEGORIAS_COLAPSADA = 72;
+// Dos filas de botones (40px cada uno) más el gap de 8px.
+const ALTURA_CATEGORIAS_COLAPSADA = 88;
 
 export default function Header({
   categoriaActiva,
@@ -103,7 +103,7 @@ export default function Header({
                   type="button"
                   key={categoria}
                   onClick={() => setCategoriaActiva(categoria)}
-                  className={`inline-flex h-8 cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex h-10 cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-xs font-semibold transition sm:text-sm ${
                     estaActiva
                       ? "bg-red-600 text-white shadow-md shadow-red-950/40 hover:bg-red-500"
                       : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-orange-500/50 hover:text-white"

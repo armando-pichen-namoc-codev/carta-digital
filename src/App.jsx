@@ -278,23 +278,33 @@ export default function App() {
             <div className="grid grid-cols-1 gap-6 sm:gap-8">
               {/* Comidas agrupadas por categoría con imagen de portada */}
               {platosComidaAgrupados.map(({ categoria, platos: platosCategoria }) => (
-                <section key={categoria} className="min-w-0">
-                  <div className="relative mb-3 rounded-[1.4rem] overflow-hidden border border-zinc-800 bg-zinc-900">
+                <section key={categoria} className="group min-w-0">
+                  <div className="relative mb-3 aspect-[16/7] overflow-hidden rounded-[1.4rem] border border-zinc-800 bg-zinc-900 sm:aspect-[21/6]">
                     <img
                       src={IMAGENES_CATEGORIA[categoria]}
                       alt={categoria}
-                      className="w-full h-48 object-cover sm:h-56"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 flex items-end p-4 sm:p-6 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                      <h2 className="text-base font-bold text-white sm:text-xl">
+                    <div className="absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 sm:p-6">
+                      <h2 className="font-serif text-lg font-bold text-white sm:text-2xl">
                         {categoria}
                       </h2>
+                      <span className="shrink-0 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 backdrop-blur-sm sm:text-xs">
+                        {platosCategoria.length}{" "}
+                        {platosCategoria.length === 1 ? "plato" : "platos"}
+                      </span>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:gap-3">
                     {platosCategoria.map((plato) => (
                       <DishCard
-                        key={plato.id}
+                        key={`${plato.id}-${
+                          itemEnEdicion?.platoId === plato.id
+                            ? itemEnEdicion.cartItemId
+                            : "nuevo"
+                        }`}
                         plato={plato}
                         isExpanded={platoExpandidoId === plato.id}
                         itemEnEdicion={
@@ -303,13 +313,6 @@ export default function App() {
                             : null
                         }
                         enListado={true}
-                        onClickPlato={() => {
-                          if (itemEnEdicion) {
-                            setItemEnEdicion(null);
-                            setFiltrosAntesDeEditar(null);
-                          }
-                          setPlatoExpandidoId(plato.id);
-                        }}
                         onToggle={() => {
                           if (platoExpandidoId === plato.id) {
                             if (itemEnEdicion?.platoId === plato.id) {
@@ -346,7 +349,7 @@ export default function App() {
                   <h2 className="mb-3 text-base font-bold text-zinc-200 sm:text-lg">
                     Bebidas
                   </h2>
-                  <div className="grid grid-cols-1 gap-3.5 sm:gap-4 lg:grid-cols-1 xl:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
                     {platosBebida.map((plato) => (
                       <DishCard
                         key={`${plato.id}-${

@@ -125,7 +125,7 @@ export default function DishSearch({
                           {plato.categoria}
                         </span>
                       </span>
-                      <span className="shrink-0 text-sm font-bold text-amber-400">
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-amber-400">
                         S/ {plato.precio.toFixed(2)}
                       </span>
                     </button>
@@ -141,7 +141,7 @@ export default function DishSearch({
                   </span>
                   .
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   Prueba buscando por:
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -168,7 +168,7 @@ export default function DishSearch({
 
       {!busqueda.trim() && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs text-zinc-500">Prueba:</span>
+          <span className="mr-1 text-xs text-zinc-400">Prueba:</span>
           {BUSQUEDAS_RAPIDAS.map((atajo) => (
             <button
               key={atajo.etiqueta}
