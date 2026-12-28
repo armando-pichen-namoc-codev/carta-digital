@@ -625,7 +625,7 @@ export const PLATOS = [
     id: 71,
     nombre: "Mostrito acevichado",
     categoria: "Pollo a la Brasa",
-    precio: 16.0,
+    precio: 15.0,
     descripcion:
       "Mostrito con pollo crispy bañado en salsa acevichada, arroz chaufa y papas fritas.",
     imagen: mostritoAcevichadoImage,
