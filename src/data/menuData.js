@@ -57,6 +57,7 @@ import mostritoDeOctavoImage from "../assets/food/platos/mostrito-de-octavo.png"
 import mostroDeCuartoImage from "../assets/food/platos/mostro-de-cuarto.png";
 import mostritoDeAlitasKaypiImage from "../assets/food/platos/mostrito-de-alitas-kaypi.png";
 import mostroDeAlitasKaypiImage from "../assets/food/platos/mostro-de-alitas-kaypi.png";
+import mostritoAcevichadoImage from "../assets/food/platos/mostrito-acevichado.png";
 import polloConTamarindoImage from "../assets/food/platos/pollo-con-tamarindo.png";
 import tipakayImage from "../assets/food/platos/tipakay.png";
 import polloCrunchPinaDuraznoImage from "../assets/food/platos/pollo-crunch-pina-durazno.png";
@@ -619,6 +620,15 @@ export const PLATOS = [
     precio: 17.0,
     descripcion: "Mostro con alitas kaypi, arroz chaufa y papas fritas.",
     imagen: mostroDeAlitasKaypiImage,
+  },
+  {
+    id: 71,
+    nombre: "Mostrito acevichado",
+    categoria: "Pollo a la Brasa",
+    precio: 16.0,
+    descripcion:
+      "Mostrito con pollo crispy bañado en salsa acevichada, arroz chaufa y papas fritas.",
+    imagen: mostritoAcevichadoImage,
   },
 
   // ── PLATOS DULCES ───────────────────────────────────────────
