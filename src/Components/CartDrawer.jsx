@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   X,
   Trash2,
@@ -14,16 +14,12 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { enviarPedidoWhatsApp } from "../Utils/whatsapp";
+import { MENSAJE_CERRADO, estaAbierto } from "../Utils/horario";
 
 const MODALIDADES = [
-  { id: "Mesa", label: "En Mesa", icon: Utensils, placeholder: "Ej: Mesa 4" },
-  { id: "Recojo", label: "Para Recoger", icon: ShoppingBag, placeholder: "" },
-  {
-    id: "Delivery",
-    label: "Delivery",
-    icon: Bike,
-    placeholder: "Calle, número y referencia...",
-  },
+  { id: "Mesa", label: "En Mesa", icon: Utensils },
+  { id: "Recojo", label: "Para Recoger", icon: ShoppingBag },
+  { id: "Delivery", label: "Delivery", icon: Bike },
 ];
 
 const METODOS_PAGO = ["Yape / Plin", "Efectivo", "Tarjeta / POS"];
@@ -36,15 +32,36 @@ export default function CartDrawer({
   onEditItem,
   onRemoveItem,
   onClearCart,
+  pedidosHabilitados = true,
+  onPedidoBloqueado,
 }) {
   const [nombreCliente, setNombreCliente] = useState("");
   const [tipoEntrega, setTipoEntrega] = useState("Mesa");
-  const [referencia, setReferencia] = useState("");
+  const [numeroMesa, setNumeroMesa] = useState("");
+  const [direccion, setDireccion] = useState("");
   const [metodoPago, setMetodoPago] = useState("Yape / Plin");
+  const [montoEfectivo, setMontoEfectivo] = useState("");
   const [ubicacionActual, setUbicacionActual] = useState(null);
   const [obteniendoUbicacion, setObteniendoUbicacion] = useState(false);
   const [errorUbicacion, setErrorUbicacion] = useState("");
-  const [mensajeUbicacion, setMensajeUbicacion] = useState("");
+  const [errores, setErrores] = useState({});
+  const [mensajeError, setMensajeError] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  // Reset del formulario cuando el cajón se cierra.
+  useEffect(() => {
+    if (!isOpen) {
+      setNombreCliente("");
+      setNumeroMesa("");
+      setDireccion("");
+      setUbicacionActual(null);
+      setTipoEntrega("Mesa");
+      setMetodoPago("Yape / Plin");
+      setMontoEfectivo("");
+      setErrores({});
+      setMensajeError("");
+      setErrorUbicacion("");
+    }
+  }, [isOpen]);
 
   const total = carrito.reduce(
     (suma, item) => suma + item.precioUnitario * item.cantidad,
@@ -52,7 +69,111 @@ export default function CartDrawer({
   );
   const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
 
-  const modalidadActual = MODALIDADES.find((m) => m.id === tipoEntrega);
+  const costoTaper =
+    (tipoEntrega === "Recojo" || tipoEntrega === "Delivery")
+      ? totalItems * 1
+      : 0;
+  const totalConTaper = total + costoTaper;
+
+  const limpiarErrorCampo = (campo) => {
+    setErrores((prev) => {
+      if (!prev[campo]) return prev;
+      const copia = { ...prev };
+      delete copia[campo];
+      return copia;
+    });
+    setMensajeError("");
+  };
+
+  const validarFormulario = () => {
+    const nuevosErrores = {};
+
+    if (!Array.isArray(carrito) || carrito.length === 0) {
+      nuevosErrores.carrito =
+        "Agrega al menos un plato antes de enviar tu pedido.";
+      return nuevosErrores;
+    }
+
+    if (tipoEntrega === "Mesa") {
+      if (!numeroMesa.trim()) {
+        nuevosErrores.numeroMesa = "Ingresa el número de mesa.";
+      }
+    }
+
+    if (tipoEntrega === "Recojo") {
+      const nombre = nombreCliente.trim();
+      if (!nombre) {
+        nuevosErrores.nombre = "Ingresa tu nombre.";
+      } else if (nombre.length < 2) {
+        nuevosErrores.nombre = "El nombre debe tener al menos 2 caracteres.";
+      }
+    }
+
+    if (tipoEntrega === "Delivery") {
+      const nombre = nombreCliente.trim();
+      if (!nombre) {
+        nuevosErrores.nombre = "Ingresa tu nombre.";
+      } else if (nombre.length < 2) {
+        nuevosErrores.nombre = "El nombre debe tener al menos 2 caracteres.";
+      }
+      if (!direccion.trim() && !ubicacionActual) {
+        nuevosErrores.direccion =
+          "Ingresa tu dirección o usa tu ubicación actual.";
+      }
+    }
+
+    if (!metodoPago) {
+      nuevosErrores.metodoPago = "Selecciona un método de pago.";
+    }
+
+    if (metodoPago === "Efectivo" && montoEfectivo.trim() !== "") {
+      const monto = Number(montoEfectivo);
+      if (!Number.isFinite(monto) || monto <= 0) {
+        nuevosErrores.montoEfectivo = "Ingresa un monto válido mayor a 0.";
+      }
+    }
+
+    return nuevosErrores;
+  };
+
+  const erroresActuales = validarFormulario();
+  const formularioValido = Object.keys(erroresActuales).length === 0;
+
+  const unirFaltantes = (lista) => {
+    if (lista.length === 0) return "";
+    if (lista.length === 1) return lista[0];
+    return `${lista.slice(0, -1).join(", ")} y ${lista[lista.length - 1]}`;
+  };
+
+  const construirMensajeError = (erroresForm) => {
+    if (erroresForm.carrito) return erroresForm.carrito;
+
+    const faltantes = [];
+    if (erroresForm.nombre) {
+      faltantes.push(
+        erroresForm.nombre.includes("2 caracteres")
+          ? "tu nombre (mínimo 2 caracteres)"
+          : "tu nombre"
+      );
+    }
+    if (erroresForm.metodoPago) faltantes.push("el método de pago");
+    if (erroresForm.numeroMesa) faltantes.push("tu número de mesa");
+    if (erroresForm.direccion) faltantes.push("tu dirección o ubicación");
+    if (erroresForm.telefono) faltantes.push("tu teléfono de 9 dígitos");
+
+    if (faltantes.length > 0) {
+      return `Ingresa ${unirFaltantes(faltantes)} para continuar.`;
+    }
+
+    return erroresForm.montoEfectivo || "Revisa los datos del formulario.";
+  };
+
+  const claseInput = (tieneError) =>
+    `w-full rounded-xl border bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none sm:text-sm ${
+      tieneError
+        ? "border-red-500 focus:border-red-400"
+        : "border-zinc-800 focus:border-orange-500"
+    }`;
 
   const buscarDireccion = async (latitud, longitud) => {
     const parametros = new URLSearchParams({
@@ -72,16 +193,21 @@ export default function CartDrawer({
     }
 
     const resultado = await response.json();
-    const direccion = resultado.address || {};
+    const direccionDatos = resultado.address || {};
     const calle = [
-      direccion.house_number,
-      direccion.road || direccion.pedestrian || direccion.footway,
+      direccionDatos.house_number,
+      direccionDatos.road ||
+        direccionDatos.pedestrian ||
+        direccionDatos.footway,
     ]
       .filter(Boolean)
       .join(" ");
     const zona =
-      direccion.neighbourhood || direccion.suburb || direccion.city_district;
-    const ciudad = direccion.city || direccion.town || direccion.village;
+      direccionDatos.neighbourhood ||
+      direccionDatos.suburb ||
+      direccionDatos.city_district;
+    const ciudad =
+      direccionDatos.city || direccionDatos.town || direccionDatos.village;
     const direccionFormateada =
       [calle, zona, ciudad].filter(Boolean).join(", ") ||
       resultado.display_name;
@@ -95,7 +221,6 @@ export default function CartDrawer({
 
   const obtenerUbicacion = () => {
     setErrorUbicacion("");
-    setMensajeUbicacion("");
 
     if (!navigator.geolocation) {
       setErrorUbicacion(
@@ -112,12 +237,10 @@ export default function CartDrawer({
           longitud: coords.longitude,
         };
         setUbicacionActual(nuevaUbicacion);
+        limpiarErrorCampo("direccion");
         buscarDireccion(nuevaUbicacion.latitud, nuevaUbicacion.longitud)
-          .then((direccion) => {
-            setReferencia(direccion);
-            setMensajeUbicacion(
-              "Dirección detectada. Revísala y agrega una referencia si hace falta."
-            );
+          .then((direccionDetectada) => {
+            setDireccion(direccionDetectada);
           })
           .catch(() => {
             setErrorUbicacion(
@@ -150,35 +273,89 @@ export default function CartDrawer({
     );
   };
 
+  const cambiarModalidad = (nuevoTipo) => {
+    setTipoEntrega(nuevoTipo);
+    setNumeroMesa("");
+    setDireccion("");
+    setUbicacionActual(null);
+    setErrores({});
+    setMensajeError("");
+    setErrorUbicacion("");
+  };
+
   const handleEnviar = (e) => {
     e.preventDefault();
-    if (carrito.length === 0) return;
 
-    enviarPedidoWhatsApp({
+    if (enviando) return;
+
+    if (!pedidosHabilitados || !estaAbierto()) {
+      setMensajeError(MENSAJE_CERRADO);
+      onPedidoBloqueado?.();
+      return;
+    }
+
+    const erroresValidacion = validarFormulario();
+    if (Object.keys(erroresValidacion).length > 0) {
+      setErrores(erroresValidacion);
+      setMensajeError(construirMensajeError(erroresValidacion));
+      requestAnimationFrame(() => {
+        const campoId = erroresValidacion.nombre
+          ? "campo-nombre"
+          : erroresValidacion.numeroMesa
+            ? "campo-mesa"
+            : erroresValidacion.direccion
+              ? "campo-direccion"
+              : erroresValidacion.montoEfectivo
+                ? "campo-monto-efectivo"
+                : null;
+        if (campoId) document.getElementById(campoId)?.focus();
+      });
+      return;
+    }
+
+    setErrores({});
+    setMensajeError("");
+    setEnviando(true);
+
+    const urlPedido = enviarPedidoWhatsApp({
       carrito,
       datosEntrega: {
         nombreCliente: nombreCliente.trim(),
         tipo: tipoEntrega,
-        referencia: [
-          referencia.trim(),
-          ubicacionActual
-            ? `https://maps.google.com/?q=${ubicacionActual.latitud},${ubicacionActual.longitud}`
-            : "",
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        numeroMesa: tipoEntrega === "Mesa" ? numeroMesa.trim() : "",
+        direccion: tipoEntrega === "Delivery" ? direccion.trim() : "",
+        ubicacion: tipoEntrega === "Delivery" ? ubicacionActual : null,
         metodoPago,
+        montoEfectivo:
+          metodoPago === "Efectivo" && montoEfectivo.trim() !== ""
+            ? Number(montoEfectivo)
+            : null,
       },
-      total,
+      total: totalConTaper,
     });
+    setEnviando(false);
+
+    if (!urlPedido) {
+      setMensajeError(MENSAJE_CERRADO);
+      onPedidoBloqueado?.();
+      return;
+    }
+
+    onClose();
+    onClearCart();
   };
+  const showing = isOpen;
+  const panelClass =
+    isOpen
+      ? "translate-x-0 opacity-100"
+      : "-translate-x-full opacity-0 lg:translate-x-0 lg:opacity-100";
   const containerClass = inline
     ? `z-50 ${
-        isOpen
+        showing
           ? "fixed inset-0 flex justify-end bg-black/75 backdrop-blur-sm"
           : "hidden"
       } lg:sticky lg:top-36 lg:inset-auto lg:z-auto lg:block lg:bg-transparent lg:backdrop-blur-none`
-    : isOpen
+    : showing
       ? "fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
       : "hidden";
 
@@ -186,7 +363,10 @@ export default function CartDrawer({
     <div onClick={onClose} className={containerClass}>
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col border-l border-zinc-800 bg-zinc-900 shadow-2xl sm:max-w-md lg:h-[calc(100vh-10rem)] lg:max-w-none lg:rounded-3xl lg:border"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tu pedido"
+        className={`flex h-full w-full shrink-0 flex-col border-l border-zinc-800 bg-zinc-900 shadow-2xl z-50 sm:max-w-md lg:h-[calc(100vh-10rem)] lg:max-w-none lg:rounded-3xl lg:border transition-transform duration-220 ease-out ${panelClass}`}
       >
         <div className="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between shrink-0">
           <div>
@@ -208,10 +388,12 @@ export default function CartDrawer({
               <button
                 type="button"
                 onClick={onClearCart}
-                title="Vaciar carrito"
-                className="p-2 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-zinc-900 transition cursor-pointer"
+                title="Eliminar todo"
+                aria-label="Eliminar todo el pedido"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-semibold text-red-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
               >
                 <Trash2 className="w-4 h-4" />
+                <span>Eliminar todo</span>
               </button>
             )}
             <button
@@ -246,48 +428,49 @@ export default function CartDrawer({
         ) : (
           <form
             onSubmit={handleEnviar}
+            noValidate
             className="flex-1 flex flex-col overflow-hidden"
           >
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+            <div className="flex-1 overflow-y-auto p-4 pb-24 sm:p-5 sm:pb-24 space-y-5">
               <div className="space-y-3">
                 {carrito.map((item) => (
                   <div
                     key={item.cartItemId}
                     className="flex gap-3 rounded-2xl border border-zinc-800 bg-zinc-950/80 p-3"
                   >
-                    <img
-                      src={item.imagen}
-                      alt={item.nombre}
-                      className="w-16 h-16 rounded-xl object-cover shrink-0 bg-zinc-800"
-                    />
                     <div className="flex-1 min-w-0">
                       <h3 className="text-sm font-bold text-white truncate">
                         {item.nombre}
                       </h3>
-                      {item.categoria !== "Bebidas" && (
+                      {(item.categoria !== "Bebidas" || item.variante) && (
                         <div className="mt-0.5 text-[11px] text-zinc-400">
-                          {item.sabores?.length > 0 && (
-                            <p>Sabores: {item.sabores.join(" + ")}</p>
-                          )}
-                          {item.picante && <p>{item.picante}</p>}
-                          {item.extras?.length > 0 && (
-                            <p>
-                              Extras:{" "}
-                              {item.extras
-                                .map(
-                                  (extra) =>
-                                    `${extra.nombre} (+S/ ${extra.precio.toFixed(2)})`
-                                )
-                                .join(", ")}
-                            </p>
-                          )}
-                          {Array.isArray(item.salsasPorDefecto) && (
-                            <p>
-                              Salsas gratis:{" "}
-                              {item.salsasPorDefecto.length > 0
-                                ? item.salsasPorDefecto.join(", ")
-                                : "Sin salsas"}
-                            </p>
+                          {item.variante && <p>Tamaño: {item.variante}</p>}
+                          {item.categoria !== "Bebidas" && (
+                            <>
+                              {item.sabores?.length > 0 && (
+                                <p>Sabores: {item.sabores.join(" + ")}</p>
+                              )}
+                              {item.picante && <p>{item.picante}</p>}
+                              {item.extras?.length > 0 && (
+                                <p>
+                                  Extras:{" "}
+                                  {item.extras
+                                    .map(
+                                      (extra) =>
+                                        `${extra.nombre} (+S/ ${extra.precio.toFixed(2)})`
+                                    )
+                                    .join(", ")}
+                                </p>
+                              )}
+                              {Array.isArray(item.salsasPorDefecto) && (
+                                <p>
+                                  Salsas gratis:{" "}
+                                  {item.salsasPorDefecto.length > 0
+                                    ? item.salsasPorDefecto.join(", ")
+                                    : "Sin salsas"}
+                                </p>
+                              )}
+                            </>
                           )}
                         </div>
                       )}
@@ -301,7 +484,7 @@ export default function CartDrawer({
                             type="button"
                             onClick={() => onUpdateQty(item.cartItemId, -1)}
                             aria-label="Quitar uno"
-                            className="w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+                            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
@@ -312,7 +495,7 @@ export default function CartDrawer({
                             type="button"
                             onClick={() => onUpdateQty(item.cartItemId, 1)}
                             aria-label="Agregar uno"
-                            className="w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+                            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
@@ -360,13 +543,8 @@ export default function CartDrawer({
                       <button
                         key={mod.id}
                         type="button"
-                        onClick={() => {
-                          setTipoEntrega(mod.id);
-                          setReferencia("");
-                          setUbicacionActual(null);
-                          setErrorUbicacion("");
-                          setMensajeUbicacion("");
-                        }}
+                        onClick={() => cambiarModalidad(mod.id)}
+                        aria-pressed={activo}
                         className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                           activo
                             ? "border-red-500 bg-red-600 text-white"
@@ -380,92 +558,142 @@ export default function CartDrawer({
                   })}
                 </div>
 
-                {modalidadActual?.placeholder && (
-                  <div className="space-y-2">
-                    {tipoEntrega === "Delivery" && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={obtenerUbicacion}
-                          disabled={obteniendoUbicacion}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-orange-500/50 bg-orange-500/10 px-3 py-2.5 text-xs font-semibold text-orange-400 transition-colors duration-200 ease-out hover:bg-orange-500/20 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
-                        >
-                          {obteniendoUbicacion ? (
-                            <LoaderCircle
-                              aria-hidden="true"
-                              className="h-4 w-4 animate-spin"
-                            />
-                          ) : (
-                            <MapPin
-                              aria-hidden="true"
-                              className="h-4 w-4"
-                            />
-                          )}
-                          <span>
-                            {obteniendoUbicacion
-                              ? "Buscando dirección..."
-                              : ubicacionActual
-                                ? "Actualizar ubicación actual"
-                                : "Usar mi ubicación actual"}
-                          </span>
-                        </button>
-                        <p className="text-[10px] leading-relaxed text-zinc-400">
-                          La ubicación se consultará con{" "}
-                          <a
-                            href="https://www.openstreetmap.org/copyright"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="underline underline-offset-2"
-                          >
-                            OpenStreetMap
-                          </a>{" "}
-                          para encontrar la calle y el enlace se incluirá en el pedido.
-                        </p>
-                      </>
-                    )}
+                {tipoEntrega === "Mesa" && (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="campo-mesa"
+                      className="block text-[11px] font-semibold text-zinc-300"
+                    >
+                      Número de mesa{" "}
+                      <span className="text-red-400">*</span>
+                    </label>
                     <input
+                      id="campo-mesa"
                       type="text"
-                      required={tipoEntrega === "Mesa" || !ubicacionActual}
-                      value={referencia}
+                      value={numeroMesa}
                       onChange={(e) => {
-                        setReferencia(e.target.value);
-                        setMensajeUbicacion("");
+                        setNumeroMesa(e.target.value);
+                        limpiarErrorCampo("numeroMesa");
                       }}
-                      placeholder={modalidadActual.placeholder}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-orange-500 focus:outline-none sm:text-sm"
+                      placeholder="Ej: Mesa 4"
+                      aria-invalid={Boolean(errores.numeroMesa)}
+                      className={claseInput(Boolean(errores.numeroMesa))}
                     />
-                    {errorUbicacion && (
-                      <p role="alert" className="text-xs leading-relaxed text-red-300">
-                        {errorUbicacion}
-                      </p>
-                    )}
-                    {mensajeUbicacion && (
-                      <p
-                        role="status"
-                        className="text-xs leading-relaxed text-zinc-400"
-                      >
-                        {mensajeUbicacion} ©{" "}
-                        <a
-                          href="https://www.openstreetmap.org/copyright"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="underline underline-offset-2"
-                        >
-                          OpenStreetMap contributors
-                        </a>
-                        .
+                    {errores.numeroMesa && (
+                      <p className="text-[11px] font-medium text-red-400">
+                        {errores.numeroMesa}
                       </p>
                     )}
                   </div>
                 )}
 
-                <input
-                  type="text"
-                  value={nombreCliente}
-                  onChange={(e) => setNombreCliente(e.target.value)}
-                  placeholder="Tu nombre (opcional)"
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-orange-500 focus:outline-none sm:text-sm"
-                />
+                {tipoEntrega === "Delivery" && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={obtenerUbicacion}
+                      disabled={obteniendoUbicacion}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-orange-500/50 bg-orange-500/10 px-3 py-2.5 text-xs font-semibold text-orange-400 transition-colors duration-200 ease-out hover:bg-orange-500/20 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
+                    >
+                      {obteniendoUbicacion ? (
+                        <LoaderCircle
+                          aria-hidden="true"
+                          className="h-4 w-4 animate-spin"
+                        />
+                      ) : (
+                        <MapPin aria-hidden="true" className="h-4 w-4" />
+                      )}
+                      <span>
+                        {obteniendoUbicacion
+                          ? "Buscando dirección..."
+                          : ubicacionActual
+                            ? "Actualizar ubicación actual"
+                            : "Usar mi ubicación actual"}
+                      </span>
+                    </button>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="campo-direccion"
+                        className="block text-[11px] font-semibold text-zinc-300"
+                      >
+                        Dirección de entrega{" "}
+                        <span className="text-red-400">*</span>
+                      </label>
+                      <textarea
+                        id="campo-direccion"
+                        rows={2}
+                        value={direccion}
+                        onChange={(e) => {
+                          setDireccion(e.target.value);
+                          limpiarErrorCampo("direccion");
+                        }}
+                        placeholder="Calle, número y referencia..."
+                        aria-invalid={Boolean(errores.direccion)}
+                        className={`${claseInput(
+                          Boolean(errores.direccion)
+                        )} resize-none`}
+                      />
+                      {errores.direccion && (
+                        <p className="text-[11px] font-medium text-red-400">
+                          {errores.direccion}
+                        </p>
+                      )}
+                      {ubicacionActual && (
+                        <p className="text-[10px] leading-relaxed text-zinc-400">
+                          Ubicación seleccionada:{" "}
+                          {ubicacionActual.latitud.toFixed(6)},{" "}
+                          {ubicacionActual.longitud.toFixed(6)}
+                        </p>
+                      )}
+                    </div>
+
+                    {errorUbicacion && (
+                      <p
+                        role="alert"
+                        className="text-xs leading-relaxed text-red-300"
+                      >
+                        {errorUbicacion}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {tipoEntrega === "Recojo" && (
+                  <p className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 text-xs leading-relaxed text-zinc-400">
+                    Recoge tu pedido directamente en el local. No necesitas
+                    ingresar dirección ni número de mesa.
+                  </p>
+                )}
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="campo-nombre"
+                    className="block text-[11px] font-semibold text-zinc-300"
+                  >
+                    Nombre del cliente{" "}
+                    {(tipoEntrega === "Recojo" || tipoEntrega === "Delivery") && (
+                      <span className="text-red-400">*</span>
+                    )}
+                  </label>
+                  <input
+                    id="campo-nombre"
+                    type="text"
+                    autoComplete="name"
+                    value={nombreCliente}
+                    onChange={(e) => {
+                      setNombreCliente(e.target.value);
+                      limpiarErrorCampo("nombre");
+                    }}
+                    placeholder="Escribe tu nombre"
+                    aria-invalid={Boolean(errores.nombre)}
+                    className={claseInput(Boolean(errores.nombre))}
+                  />
+                  {errores.nombre && (
+                    <p className="text-[11px] font-medium text-red-400">
+                      {errores.nombre}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-2.5 pt-3 border-t border-zinc-800">
@@ -478,35 +706,114 @@ export default function CartDrawer({
                     <button
                       key={metodo}
                       type="button"
-                      onClick={() => setMetodoPago(metodo)}
+                      onClick={() => {
+                        setMetodoPago(metodo);
+                        limpiarErrorCampo("metodoPago");
+                      }}
+                      aria-pressed={metodoPago === metodo}
                       className={`py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                         metodoPago === metodo
                           ? "border-amber-400 bg-amber-400/10 text-amber-400"
-                          : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
+                          : errores.metodoPago
+                            ? "border-red-500 bg-zinc-950 text-zinc-300"
+                            : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
                       }`}
                     >
                       {metodo}
                     </button>
                   ))}
                 </div>
+                {errores.metodoPago && (
+                  <p className="text-[11px] font-medium text-red-400">
+                    {errores.metodoPago}
+                  </p>
+                )}
+
+                {metodoPago === "Efectivo" && (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="campo-monto-efectivo"
+                      className="block text-[11px] font-semibold text-zinc-300"
+                    >
+                      ¿Con cuánto pagas? (opcional)
+                    </label>
+                    <input
+                      id="campo-monto-efectivo"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.5"
+                      value={montoEfectivo}
+                      onChange={(e) => {
+                        setMontoEfectivo(e.target.value);
+                        limpiarErrorCampo("montoEfectivo");
+                      }}
+                      placeholder="Ej: 50"
+                      aria-invalid={Boolean(errores.montoEfectivo)}
+                      className={claseInput(Boolean(errores.montoEfectivo))}
+                    />
+                    {errores.montoEfectivo && (
+                      <p className="text-[11px] font-medium text-red-400">
+                        {errores.montoEfectivo}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
-            <div className="shrink-0 space-y-3 border-t border-zinc-800 bg-zinc-900 p-4 sm:p-5">
+            <div
+              className="sticky bottom-0 z-20 shrink-0 space-y-3 border-t border-zinc-800 bg-zinc-900 px-4 pb-6 pt-4 sm:px-5 sm:pb-6 sm:pt-5"
+              style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-zinc-400 font-medium">
+                  Subtotal
+                </span>
+                <span className="text-sm tabular-nums text-zinc-400">
+                  S/ {total.toFixed(2)}
+                </span>
+              </div>
+              {(tipoEntrega === "Recojo" || tipoEntrega === "Delivery") && (
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-zinc-400">
+                    Costo de taper (1 sol por cada taper)
+                  </span>
+                  <span className="text-xs tabular-nums text-zinc-400">
+                    S/ {costoTaper.toFixed(2)}
+                  </span>
+                </div>
+              )}
               <div className="flex items-center justify-between">
                 <span className="text-sm text-zinc-400 font-medium">
                   Total a pagar
                 </span>
                 <span className="text-xl font-extrabold tabular-nums text-amber-400">
-                  S/ {total.toFixed(2)}
+                  S/ {totalConTaper.toFixed(2)}
                 </span>
               </div>
 
+              {mensajeError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/50 bg-red-500/10 px-3 py-2.5 text-xs font-semibold leading-relaxed text-red-300"
+                >
+                  {mensajeError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/50 transition-colors duration-200 ease-out hover:bg-emerald-500"
+                disabled={enviando}
+                className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold transition-colors duration-200 ease-out ${
+                  enviando
+                    ? "cursor-not-allowed bg-emerald-500/60 text-white"
+                    : formularioValido
+                      ? "cursor-pointer bg-emerald-500 text-white shadow-lg shadow-emerald-950/50 hover:bg-emerald-400"
+                      : "cursor-pointer border border-emerald-600/50 bg-emerald-900/50 text-emerald-200/80 hover:bg-emerald-800/60"
+                }`}
               >
                 <Send className="w-4 h-4" />
-                <span>Enviar pedido por WhatsApp</span>
+                <span>{enviando ? "Enviando..." : "Enviar pedido por WhatsApp"}</span>
               </button>
             </div>
           </form>

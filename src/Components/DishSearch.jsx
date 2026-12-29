@@ -15,6 +15,7 @@ export default function DishSearch({
   sugerencias,
   totalResultados = sugerencias.length,
   onSelectPlato,
+  onPedirPlato,
   onQuickSearch,
 }) {
   const [sugerenciasDescartadas, setSugerenciasDescartadas] = useState(false);
@@ -104,31 +105,47 @@ export default function DishSearch({
                 </li>
                 {sugerencias.map((plato) => (
                   <li key={plato.id} role="presentation">
-                    <button
-                      type="button"
+                    <div
                       role="option"
                       aria-selected="false"
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => seleccionarPlato(plato)}
-                      className="flex w-full cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition-colors duration-200 ease-out hover:bg-zinc-800/80"
+                      className="flex w-full cursor-pointer flex-col gap-1.5 rounded-xl p-3 text-left transition-colors duration-200 ease-out hover:bg-zinc-800/80"
                     >
-                      <img
-                        src={plato.imagen}
-                        alt=""
-                        className="h-12 w-12 shrink-0 rounded-lg object-cover"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-white">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 flex-1 block truncate text-sm font-semibold text-white">
                           {plato.nombre}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-zinc-400">
-                          {plato.categoria}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="shrink-0 text-sm font-bold tabular-nums text-amber-400">
+                            {Array.isArray(plato.variantes) &&
+                            plato.variantes.length > 0
+                              ? `Desde S/ ${Math.min(
+                                  ...plato.variantes.map(
+                                    (variante) => variante.precio
+                                  )
+                                ).toFixed(2)}`
+                              : `S/ ${plato.precio.toFixed(2)}`}
+                          </span>
+                          {onPedirPlato && (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                onPedirPlato(plato);
+                              }}
+                              className="cursor-pointer shrink-0 rounded-xl bg-red-600 px-2 py-1 text-[10px] font-bold text-white shadow-sm shadow-red-950/40 transition-colors hover:bg-red-500"
+                            >
+                              Pedir
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <span className="block truncate text-xs text-zinc-400">
+                        {plato.descripcion}
                       </span>
-                      <span className="shrink-0 text-sm font-bold tabular-nums text-amber-400">
-                        S/ {plato.precio.toFixed(2)}
-                      </span>
-                    </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -167,14 +184,14 @@ export default function DishSearch({
       </div>
 
       {!busqueda.trim() && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs text-zinc-400">Prueba:</span>
+        <div className="no-scrollbar mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap">
+          <span className="shrink-0 text-xs text-zinc-400">Prueba:</span>
           {BUSQUEDAS_RAPIDAS.map((atajo) => (
             <button
               key={atajo.etiqueta}
               type="button"
               onClick={() => onQuickSearch(atajo.texto)}
-              className="cursor-pointer rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors duration-200 ease-out hover:border-orange-500 hover:text-white"
+              className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors duration-200 ease-out hover:border-orange-500 hover:text-white"
             >
               {atajo.etiqueta}
             </button>

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Check,
   Citrus,
@@ -214,6 +214,8 @@ function PersonalizacionPlato({
   indicePicante,
   setIndicePicante,
   picanteOculto,
+  pedidosHabilitados = true,
+  onPedidoBloqueado,
 }) {
   const esBebida = plato.categoria === "Bebidas";
   const ofreceSalsasPorDefecto =
@@ -238,8 +240,10 @@ function PersonalizacionPlato({
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
   const picante = NIVELES_PICANTE[indicePicante];
-  const picanteFinal = picanteOculto ? null : picante;
-  const mostrarPicante = !esBebida && !picanteOculto;
+  const esPlatoConPicante = plato.picante === true;
+  const picanteFinal =
+    esPlatoConPicante && !picanteOculto ? picante : null;
+  const mostrarPicante = esPlatoConPicante && !esBebida && !picanteOculto;
   const ajustePicanteAutomatico =
     permiteDosSabores &&
     saboresSeleccionados.includes("picantes") &&
@@ -286,6 +290,10 @@ function PersonalizacionPlato({
   };
 
   const handleAgregar = () => {
+    if (!pedidosHabilitados) {
+      onPedidoBloqueado?.();
+      return;
+    }
     if (!saboresCompletos) return;
     const claveSalsas = ofreceSalsasPorDefecto
       ? `-${salsasPorDefectoIds.join(",")}`
@@ -482,11 +490,11 @@ function PersonalizacionPlato({
 
         <div
           className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-            !mostrarPicante
+            esPlatoConPicante && !mostrarPicante
               ? "grid-rows-[1fr] opacity-100"
               : "grid-rows-[0fr] opacity-0"
           }`}
-          aria-hidden={mostrarPicante}
+          aria-hidden={mostrarPicante || !esPlatoConPicante}
         >
           <div className="min-h-0 overflow-hidden">
             <p className="flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3.5 py-3 text-xs font-medium text-zinc-400">
@@ -505,7 +513,7 @@ function PersonalizacionPlato({
           aria-live="polite"
           aria-atomic="true"
         >
-          {!mostrarPicante && permiteDosSabores
+          {esPlatoConPicante && !mostrarPicante
             ? "Sin nivel de picante para esta combinación."
             : ""}
         </p>
@@ -599,7 +607,7 @@ function PersonalizacionPlato({
             type="button"
             onClick={() => setCantidad((actual) => Math.max(1, actual - 1))}
             aria-label={`Quitar una unidad de ${plato.nombre}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
+            className="flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -610,7 +618,7 @@ function PersonalizacionPlato({
             type="button"
             onClick={() => setCantidad((actual) => actual + 1)}
             aria-label={`Agregar una unidad de ${plato.nombre}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
+            className="flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg text-zinc-400 transition-colors duration-200 ease-out hover:bg-zinc-800 hover:text-white"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -619,7 +627,7 @@ function PersonalizacionPlato({
         <button
           type="button"
           onClick={handleAgregar}
-          disabled={!saboresCompletos}
+          aria-disabled={!saboresCompletos}
           className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-600 sm:text-sm"
         >
           <ShoppingBag className="h-4 w-4 shrink-0" />
@@ -639,6 +647,50 @@ function PersonalizacionPlato({
   );
 }
 
+// Ajusta el tamaño de fuente del texto hasta que quepa en el ancho
+// disponible de la pill, sin partirse en dos líneas.
+function TextoAjustadoPill({ texto, tamanoMax = 12, tamanoMin = 9 }) {
+  const contenedorRef = useRef(null);
+  const textoRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const contenedor = contenedorRef.current;
+    const elemento = textoRef.current;
+    if (!contenedor || !elemento) return;
+
+    const ajustar = () => {
+      let tamano = tamanoMax;
+      elemento.style.fontSize = `${tamano}px`;
+      while (
+        tamano > tamanoMin &&
+        elemento.getBoundingClientRect().width > contenedor.clientWidth
+      ) {
+        tamano -= 0.5;
+        elemento.style.fontSize = `${tamano}px`;
+      }
+    };
+
+    ajustar();
+    const observer = new ResizeObserver(ajustar);
+    observer.observe(contenedor);
+    return () => observer.disconnect();
+  }, [texto, tamanoMax, tamanoMin]);
+
+  return (
+    <span
+      ref={contenedorRef}
+      className="flex w-full min-w-0 items-center justify-center overflow-hidden"
+    >
+      <span
+        ref={textoRef}
+        className="block shrink-0 whitespace-nowrap font-semibold leading-tight"
+      >
+        {texto}
+      </span>
+    </span>
+  );
+}
+
 export default function DishCard({
   plato,
   isExpanded,
@@ -647,8 +699,26 @@ export default function DishCard({
   onUpdateCartItem,
   itemEnEdicion,
   enListado = false,
+  pedidosHabilitados = true,
+  onPedidoBloqueado,
 }) {
   const esBebida = plato.categoria === "Bebidas";
+  const variantesBebida =
+    esBebida && Array.isArray(plato.variantes) ? plato.variantes : [];
+  const [varianteId, setVarianteId] = useState(() => {
+    const guardada = variantesBebida.find(
+      (variante) => variante.id === itemEnEdicion?.varianteId
+    );
+    if (guardada) return guardada.id;
+    const porDefecto = variantesBebida.find((variante) => variante.porDefecto);
+    return porDefecto?.id || variantesBebida[0]?.id || null;
+  });
+  const varianteSeleccionada =
+    variantesBebida.find((variante) => variante.id === varianteId) ||
+    variantesBebida[variantesBebida.length - 1] ||
+    null;
+  const precioBebida = varianteSeleccionada?.precio ?? plato.precio;
+  const precioActual = esBebida ? precioBebida : plato.precio;
   const [cantidadBebida, setCantidadBebida] = useState(
     itemEnEdicion?.cantidad || 1
   );
@@ -683,6 +753,10 @@ export default function DishCard({
   };
 
   const manejarTogglePersonalizacion = () => {
+    if (!pedidosHabilitados) {
+      onPedidoBloqueado?.();
+      return;
+    }
     if (!itemEnEdicion) restablecerSeleccion();
     onToggle();
   };
@@ -701,15 +775,23 @@ export default function DishCard({
   };
 
   const agregarBebida = () => {
+    if (!pedidosHabilitados) {
+      onPedidoBloqueado?.();
+      return;
+    }
     const item = {
-      cartItemId: `${plato.id}-bebida`,
+      cartItemId: `${plato.id}-bebida${
+        varianteSeleccionada ? `-${varianteSeleccionada.id}` : ""
+      }`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
       imagen: plato.imagen,
       picante: null,
+      variante: varianteSeleccionada?.nombre || null,
+      varianteId: varianteSeleccionada?.id || null,
       extras: [],
-      precioUnitario: plato.precio,
+      precioUnitario: precioBebida,
       cantidad: cantidadBebida,
     };
 
@@ -759,7 +841,7 @@ export default function DishCard({
             <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-200 ease-out group-hover:text-amber-400 sm:text-base">
               {plato.nombre}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-400 line-clamp-2">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
               {plato.descripcion}
             </p>
             {incluyeSalsasPorDefecto(plato) && (
@@ -774,7 +856,7 @@ export default function DishCard({
 
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-zinc-800/60 pt-2">
             <span className="text-base font-extrabold tabular-nums text-amber-400 sm:text-lg">
-              S/ {plato.precio.toFixed(2)}
+              S/ {precioActual.toFixed(2)}
             </span>
             <button
               type="button"
@@ -804,18 +886,31 @@ export default function DishCard({
         >
           <div
             className={`relative shrink-0 overflow-hidden rounded-2xl bg-zinc-800 ring-1 ring-white/5 ${
-              tarjetaExpandida
-                ? "aspect-[16/9] w-full xl:aspect-[16/10]"
-                : "h-28 w-28 sm:h-32 sm:w-32"
+              esBebida
+                ? "h-28 w-28"
+                : tarjetaExpandida
+                  ? "aspect-[16/9] w-full xl:aspect-[16/10]"
+                  : "h-28 w-28 sm:h-32 sm:w-32"
             }`}
           >
-            <img
-              src={plato.imagen}
-              alt={plato.nombre}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+            {plato.imagen ? (
+              <img
+                src={plato.imagen}
+                alt={plato.nombre}
+                loading="lazy"
+                decoding="async"
+                className={`h-full w-full ${
+                  esBebida ? "object-contain p-1" : "object-cover"
+                }`}
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center bg-zinc-900 text-2xl font-extrabold text-zinc-600"
+              >
+                {plato.nombre.charAt(0)}
+              </div>
+            )}
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -834,11 +929,7 @@ export default function DishCard({
               <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-amber-400 sm:text-base">
                 {plato.nombre}
               </h2>
-              <p
-                className={`mt-1 text-xs leading-relaxed text-zinc-400 ${
-                  tarjetaExpandida ? "" : "line-clamp-2"
-                }`}
-              >
+              <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
                 {plato.descripcion}
               </p>
               {tarjetaExpandida && permiteDosSabores && (
@@ -858,28 +949,65 @@ export default function DishCard({
               )}
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-zinc-800/60 pt-2">
-              <span className="text-base font-extrabold tabular-nums text-amber-400 sm:text-lg">
-                S/ {plato.precio.toFixed(2)}
-              </span>
-              {!esBebida && (
-                <button
-                  type="button"
-                  onClick={manejarTogglePersonalizacion}
-                  aria-expanded={tarjetaExpandida}
-                  aria-controls={`personalizar-plato-${plato.id}`}
-                  className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
-                >
-                  {tarjetaExpandida ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                  <span>{tarjetaExpandida ? "Cerrar" : "Personalizar"}</span>
-                </button>
+            <div className="mt-3 flex flex-col gap-1 border-t border-zinc-800/60 pt-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-base font-extrabold tabular-nums text-amber-400 sm:text-lg">
+                  S/ {precioActual.toFixed(2)}
+                </span>
+                {!esBebida && (
+                  <button
+                    type="button"
+                    onClick={manejarTogglePersonalizacion}
+                    aria-expanded={tarjetaExpandida}
+                    aria-controls={`personalizar-plato-${plato.id}`}
+                    className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+                  >
+                    {tarjetaExpandida ? (
+                      <ChevronUp aria-hidden="true" className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    <span>{tarjetaExpandida ? "Cerrar" : "Personalizar"}</span>
+                  </button>
+                )}
+              </div>
+              {esBebida && plato.etiquetaVariantes && (
+                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                  {plato.etiquetaVariantes}
+                </p>
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {esBebida && variantesBebida.length > 0 && (
+        <div
+          className="mt-3 grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${variantesBebida.length}, minmax(0, 1fr))`,
+          }}
+          role="group"
+          aria-label={`${plato.etiquetaVariantes || "Tamaño de"} ${plato.nombre}`}
+        >
+          {variantesBebida.map((variante) => {
+            const activa = variante.id === varianteSeleccionada?.id;
+            return (
+              <button
+                key={variante.id}
+                type="button"
+                onClick={() => setVarianteId(variante.id)}
+                aria-pressed={activa}
+                className={`flex min-w-0 cursor-pointer items-center justify-center rounded-full border px-2 py-2 transition-colors duration-200 ${
+                  activa
+                    ? "border-amber-400 bg-amber-400/15 text-amber-300"
+                    : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-400/50 hover:bg-zinc-900 hover:text-white"
+                }`}
+              >
+                <TextoAjustadoPill texto={variante.nombre} />
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -892,7 +1020,7 @@ export default function DishCard({
                 setCantidadBebida((actual) => Math.max(1, actual - 1))
               }
               aria-label={`Quitar una unidad de ${plato.nombre}`}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -903,7 +1031,7 @@ export default function DishCard({
               type="button"
               onClick={() => setCantidadBebida((actual) => actual + 1)}
               aria-label={`Agregar una unidad de ${plato.nombre}`}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -919,7 +1047,7 @@ export default function DishCard({
               {itemEnEdicion ? "Guardar" : "Agregar"}
             </span>
             <span className="shrink-0 tabular-nums text-amber-400">
-              S/ {(plato.precio * cantidadBebida).toFixed(2)}
+              S/ {(precioActual * cantidadBebida).toFixed(2)}
             </span>
           </button>
         </div>
@@ -945,6 +1073,8 @@ export default function DishCard({
             indicePicante={indicePicante}
             setIndicePicante={setIndicePicante}
             picanteOculto={picanteOculto}
+            pedidosHabilitados={pedidosHabilitados}
+            onPedidoBloqueado={onPedidoBloqueado}
           />
         )}
       </div>

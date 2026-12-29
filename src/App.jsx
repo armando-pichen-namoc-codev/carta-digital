@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { SearchX } from "lucide-react";
 import { PLATOS, CATEGORIAS, IMAGENES_CATEGORIA } from "./data/menuData";
 import Header from "./Components/Header";
@@ -6,26 +6,36 @@ import DishSearch from "./Components/DishSearch";
 import DishCard from "./Components/DishCard";
 import CartBar from "./Components/CartBar";
 import CartDrawer from "./Components/CartDrawer";
+import AvisoCerrado from "./Components/AvisoCerrado";
 import {
   coincideTextoBusqueda,
   normalizarTextoBusqueda,
   obtenerTerminosBusqueda,
 } from "./Utils/search";
-import heroArrozChaufa from "./assets/food/platos/hero-arroz-chaufa.jpg";
-import heroTallarinSaltado from "./assets/food/platos/hero-tallarin-saltado.jpg";
-import heroPolloBrasa from "./assets/food/platos/hero-pollo-brasa.jpg";
-import heroLomoSaltado from "./assets/food/platos/hero-lomo-saltado.jpg";
-import heroSopaWantan from "./assets/food/platos/hero-sopa-wantan.jpg";
-import heroAlitas from "./assets/food/platos/hero-alitas.jpg";
+import { estaAbierto, sincronizarHoraServidor } from "./Utils/horario";
+// Extensiones de imagen válidas para el hero.
+// Agrega o quita extensiones aquí si quieres aceptar más formatos.
+const EXTENSIONES_HERO = [".jpg", ".jpeg", ".png", ".webp"];
 
-const IMAGENES_HERO = [
-  heroArrozChaufa,
-  heroTallarinSaltado,
-  heroPolloBrasa,
-  heroLomoSaltado,
-  heroSopaWantan,
-  heroAlitas,
-];
+// Carga automática de TODOS los archivos en src/assets/hero/.
+// No importa el nombre ni la extensión: si coincide con EXTENSIONES_HERO,
+// se muestra solo. Pon o quita archivos y se reflejan sin tocar el código.
+const modulosHero = import.meta.glob("./assets/hero/*", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+const IMAGENES_HERO = Object.values(modulosHero)
+  .filter((url) => {
+    const nombre = (url || "").split("/").pop()?.toLowerCase() || "";
+    return EXTENSIONES_HERO.some((ext) => nombre.endsWith(ext));
+  })
+  .sort((a, b) => {
+    const nombreA = (a || "").split("/").pop()?.toLowerCase() || "";
+    const nombreB = (b || "").split("/").pop()?.toLowerCase() || "";
+    return nombreA.localeCompare(nombreB);
+  });
 const IMAGENES_HERO_CARRUSEL = [...IMAGENES_HERO, ...IMAGENES_HERO];
 
 function puntuarCoincidencia(plato, terminos) {
@@ -38,6 +48,18 @@ function puntuarCoincidencia(plato, terminos) {
   return 3;
 }
 
+// Alterna los elementos de cada grupo para mostrarlos entreverados.
+function intercalarGrupos(grupos) {
+  const resultado = [];
+  const maximo = Math.max(0, ...grupos.map((grupo) => grupo.platos.length));
+  for (let indice = 0; indice < maximo; indice++) {
+    grupos.forEach((grupo) => {
+      if (grupo.platos[indice]) resultado.push(grupo.platos[indice]);
+    });
+  }
+  return resultado;
+}
+
 export default function App() {
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState("Todos");
@@ -47,6 +69,8 @@ export default function App() {
   const [mensajeCarrito, setMensajeCarrito] = useState("");
   const [itemEnEdicion, setItemEnEdicion] = useState(null);
   const [filtrosAntesDeEditar, setFiltrosAntesDeEditar] = useState(null);
+  const [abierto, setAbierto] = useState(() => estaAbierto());
+  const [avisoCierreVisible, setAvisoCierreVisible] = useState(false);
 
   const terminosBusqueda = useMemo(
     () => obtenerTerminosBusqueda(busqueda),
@@ -105,6 +129,27 @@ export default function App() {
     return platosFiltrados.filter((p) => p.categoria === "Bebidas");
   }, [platosFiltrados]);
 
+  const platosBebidaAgrupados = useMemo(() => {
+    const grupos = {};
+    platosBebida.forEach((plato) => {
+      const grupo = plato.grupoBebida || "Bebidas";
+      if (!grupos[grupo]) grupos[grupo] = [];
+      grupos[grupo].push(plato);
+    });
+    return ["Gaseosas", "Bebidas"]
+      .filter((grupo) => grupos[grupo]?.length > 0)
+      .map((grupo) => ({ grupo, platos: grupos[grupo] }));
+  }, [platosBebida]);
+
+  // En móvil se muestra una sola lista alternando gaseosas y bebidas.
+  const ordenBebidaMovil = useMemo(() => {
+    const orden = {};
+    intercalarGrupos(platosBebidaAgrupados).forEach((plato, indice) => {
+      orden[plato.id] = indice;
+    });
+    return orden;
+  }, [platosBebidaAgrupados]);
+
   const actualizarBusqueda = (texto) => {
     setBusqueda(texto);
     if (texto.trim() && categoriaActiva !== "Todos") {
@@ -117,7 +162,25 @@ export default function App() {
     if (busqueda) setBusqueda("");
   };
 
+  const notificarPedidoBloqueado = () => {
+    if (estaAbierto()) {
+      setAbierto(true);
+      setAvisoCierreVisible(false);
+      return;
+    }
+    setAbierto(false);
+    setAvisoCierreVisible(true);
+  };
+
+  const cerrarAvisoCierre = () => setAvisoCierreVisible(false);
+  const mostrarAvisoCierre = !abierto && avisoCierreVisible;
+
   const agregarAlCarrito = (nuevoItem) => {
+    if (!estaAbierto()) {
+      notificarPedidoBloqueado();
+      return false;
+    }
+
     setCarrito((prev) => {
       const existe = prev.find((item) => item.cartItemId === nuevoItem.cartItemId);
 
@@ -131,9 +194,16 @@ export default function App() {
 
       return [...prev, nuevoItem];
     });
+
+    return true;
   };
 
   const actualizarCantidad = (cartItemId, cambio) => {
+    if (!estaAbierto()) {
+      notificarPedidoBloqueado();
+      return;
+    }
+
     setCarrito((prev) =>
       prev
         .map((item) =>
@@ -156,6 +226,10 @@ export default function App() {
   };
 
   const editarItemCarrito = (item) => {
+    if (!estaAbierto()) {
+      notificarPedidoBloqueado();
+      return;
+    }
     setFiltrosAntesDeEditar({ busqueda, categoriaActiva });
     setItemEnEdicion(item);
     setCarritoAbierto(false);
@@ -170,6 +244,11 @@ export default function App() {
   };
 
   const guardarEdicionCarrito = (cartItemId, itemActualizado) => {
+    if (!estaAbierto()) {
+      notificarPedidoBloqueado();
+      return;
+    }
+
     setCarrito((prev) => {
       const indiceOriginal = prev.findIndex(
         (item) => item.cartItemId === cartItemId
@@ -210,6 +289,51 @@ export default function App() {
     0
   );
 
+  // El toast visible se oculta solo tras unos segundos.
+  useEffect(() => {
+    if (!mensajeCarrito) return;
+    const timer = setTimeout(() => setMensajeCarrito(""), 2500);
+    return () => clearTimeout(timer);
+  }, [mensajeCarrito]);
+
+  // Revisa periódicamente el horario y lo sincroniza con la hora del servidor.
+  useEffect(() => {
+    let montado = true;
+
+    const actualizarHorario = () => {
+      if (!montado) return;
+      const abiertoAhora = estaAbierto();
+      setAbierto(abiertoAhora);
+      if (abiertoAhora) setAvisoCierreVisible(false);
+    };
+
+    const sincronizarYActualizar = () => {
+      sincronizarHoraServidor().finally(actualizarHorario);
+    };
+
+    sincronizarYActualizar();
+
+    const intervaloEstado = window.setInterval(actualizarHorario, 10000);
+    const intervaloSincronizacion = window.setInterval(
+      sincronizarYActualizar,
+      5 * 60 * 1000
+    );
+    const manejarVisibilidad = () => {
+      if (!document.hidden) sincronizarYActualizar();
+    };
+
+    window.addEventListener("focus", sincronizarYActualizar);
+    document.addEventListener("visibilitychange", manejarVisibilidad);
+
+    return () => {
+      montado = false;
+      window.clearInterval(intervaloEstado);
+      window.clearInterval(intervaloSincronizacion);
+      window.removeEventListener("focus", sincronizarYActualizar);
+      document.removeEventListener("visibilitychange", manejarVisibilidad);
+    };
+  }, []);
+
   const seleccionarSugerencia = (plato) => {
     setItemEnEdicion(null);
     setFiltrosAntesDeEditar(null);
@@ -223,46 +347,56 @@ export default function App() {
     });
   };
 
+  const mostrarBotonesFlotantes = !carritoAbierto && !platoExpandidoId;
+
   return (
-    <div className="min-h-screen bg-zinc-950 pb-28 text-white lg:pb-8">
-      <Header
+    <>
+      <div
+        inert={mostrarAvisoCierre}
+        aria-hidden={mostrarAvisoCierre || undefined}
+        className="min-h-screen bg-zinc-950 pb-28 text-white lg:pb-8"
+      >
+        <Header
         categoriaActiva={categoriaActiva}
         setCategoriaActiva={seleccionarCategoria}
+        isCartOpen={carritoAbierto}
+        platoExpandidoId={platoExpandidoId}
+        abierto={abierto}
       />
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="mx-auto grid max-w-7xl gap-4 px-3 pt-3 sm:pt-4 sm:px-6 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <main className="min-w-0">
-          <section className="relative mb-6 h-44 w-full select-none overflow-hidden rounded-2xl border border-white/10 sm:h-52">
+          <section className="relative mb-4 h-36 w-full select-none overflow-hidden rounded-2xl border border-white/10 sm:h-44 lg:h-48">
             <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-2 py-2 opacity-45">
-              <div className="animate-marquee-left flex w-max gap-2 pr-2">
+              <div className="animate-marquee-left flex w-max gap-2 pr-2 marquee-fade">
                 {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
                   <img
                     key={`hero-fila-superior-${indice}`}
                     src={imagen}
                     alt=""
                     loading="lazy"
-                    className="w-28 h-20 sm:w-36 sm:h-24 object-cover rounded-xl shrink-0"
+                    className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
                   />
                 ))}
               </div>
-              <div className="animate-marquee-right flex w-max gap-2 pr-2">
+              <div className="animate-marquee-right flex w-max gap-2 pr-2 marquee-fade">
                 {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
                   <img
                     key={`hero-fila-inferior-${indice}`}
                     src={imagen}
                     alt=""
                     loading="lazy"
-                    className="w-28 h-20 sm:w-36 sm:h-24 object-cover rounded-xl shrink-0"
+                    className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
                   />
                 ))}
               </div>
             </div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/50" />
             <div className="relative z-10 flex h-full max-w-xl flex-col justify-center px-5 sm:px-8">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.28em] text-white/70">
-                CHIFA • POLLERÍA • ALITAS
+              <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.28em] text-white/70">
+                ¡EN JAYSOL SÍ SABEMOS!
               </p>
-              <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
+              <h2 className="font-serif text-xl leading-tight sm:text-2xl lg:text-3xl">
                 <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
                   Chifa
                 </span>{" "}
@@ -271,7 +405,7 @@ export default function App() {
                   Pollo a la Brasa
                 </span>
               </h2>
-              <p className="mt-2 max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              <p className="mt-1 max-w-md text-[10px] leading-relaxed text-zinc-400 sm:text-xs">
                 Chaufa ahumadito, alitas bravazas y pollo a la brasa al punto.
               </p>
             </div>
@@ -283,14 +417,15 @@ export default function App() {
             sugerencias={hayBusqueda ? platosPorTexto.slice(0, 6) : []}
             totalResultados={platosPorTexto.length}
             onSelectPlato={seleccionarSugerencia}
+            onPedirPlato={seleccionarSugerencia}
             onQuickSearch={(texto) => {
               setCategoriaActiva("Todos");
               setBusqueda(texto);
             }}
           />
 
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-zinc-200 sm:text-lg">
+          <div id="carta" className="mb-3 scroll-mt-4 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-zinc-200 sm:text-base lg:text-lg">
               {hayBusqueda
                 ? `Resultados para “${busqueda.trim()}”`
                 : categoriaActiva === "Todos"
@@ -298,15 +433,18 @@ export default function App() {
                   : categoriaActiva}
             </h2>
             <span className="text-xs text-zinc-500">
-              {platosFiltrados.length}{" "}
-              {platosFiltrados.length === 1 ? "plato" : "platos"}
+              {!hayBusqueda && categoriaActiva === "Bebidas"
+                ? "Bebidas diversas"
+                : `${platosFiltrados.length} ${
+                    platosFiltrados.length === 1 ? "plato" : "platos"
+                  }`}
             </span>
           </div>
 
           {platosFiltrados.length === 0 ? (
-            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 px-4 py-16 text-center">
-              <SearchX className="mx-auto mb-3 h-10 w-10 text-zinc-600" />
-              <p className="font-semibold text-zinc-400">
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 px-4 py-12 text-center sm:py-16">
+              <SearchX className="mx-auto mb-2 h-9 w-9 text-zinc-600" />
+              <p className="font-semibold text-zinc-400 text-sm sm:text-base">
                 No encontramos platos con "{busqueda}"
               </p>
               <button
@@ -315,17 +453,17 @@ export default function App() {
                   setBusqueda("");
                   setCategoriaActiva("Todos");
                 }}
-                className="mt-3 cursor-pointer text-xs font-bold text-red-500 underline hover:text-red-400"
+                className="mt-2.5 cursor-pointer text-xs font-bold text-red-500 underline hover:text-red-400 sm:text-sm"
               >
                 Ver toda la carta
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:gap-8">
               {/* Comidas agrupadas por categoría con imagen de portada */}
               {platosComidaAgrupados.map(({ categoria, platos: platosCategoria }) => (
                 <section key={categoria} className="group min-w-0">
-                  <div className="relative mb-3 aspect-[16/7] overflow-hidden rounded-[1.4rem] border border-zinc-800 bg-zinc-900 sm:aspect-[21/6]">
+                  <div className="relative mb-2 aspect-[16/7] overflow-hidden rounded-[1.4rem] border border-zinc-800 bg-zinc-900 sm:aspect-[21/6]">
                     <img
                       src={IMAGENES_CATEGORIA[categoria]}
                       alt={categoria}
@@ -333,17 +471,17 @@ export default function App() {
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 sm:p-6">
-                      <h2 className="font-serif text-lg font-bold text-white sm:text-2xl">
+                    <div className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4">
+                      <h2 className="font-serif text-lg font-bold text-white sm:text-xl lg:text-2xl">
                         {categoria}
                       </h2>
-                      <span className="shrink-0 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-zinc-200 backdrop-blur-sm sm:text-xs">
+                      <span className="shrink-0 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[9px] font-semibold text-zinc-200 backdrop-blur-sm sm:text-[10px]">
                         {platosCategoria.length}{" "}
                         {platosCategoria.length === 1 ? "plato" : "platos"}
                       </span>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-1 gap-2 sm:gap-2.5">
                     {platosCategoria.map((plato) => (
                       <DishCard
                         key={`${plato.id}-${
@@ -359,6 +497,8 @@ export default function App() {
                             : null
                         }
                         enListado={true}
+                        pedidosHabilitados={abierto}
+                        onPedidoBloqueado={notificarPedidoBloqueado}
                         onToggle={() => {
                           if (platoExpandidoId === plato.id) {
                             if (itemEnEdicion?.platoId === plato.id) {
@@ -375,11 +515,13 @@ export default function App() {
                           }
                         }}
                         onAddToCart={(item) => {
-                          agregarAlCarrito(item);
+                          if (!agregarAlCarrito(item)) return;
                           setMensajeCarrito(
                             `Se agregó ${item.cantidad} ${
                               item.cantidad === 1 ? "unidad" : "unidades"
-                            } de ${item.nombre} al pedido.`
+                            } de ${item.nombre}${
+                              item.variante ? ` (${item.variante})` : ""
+                            } al pedido.`
                           );
                         }}
                         onUpdateCartItem={guardarEdicionCarrito}
@@ -392,49 +534,74 @@ export default function App() {
               {/* Bebidas: tarjetas individuales con compra rápida directa */}
               {platosBebida.length > 0 && (
                 <section className="min-w-0">
-                  <h2 className="mb-3 text-base font-bold text-zinc-200 sm:text-lg">
-                    Bebidas
-                  </h2>
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
-                    {platosBebida.map((plato) => (
-                      <DishCard
-                        key={`${plato.id}-${
-                          itemEnEdicion?.platoId === plato.id
-                            ? itemEnEdicion.cartItemId
-                            : "nuevo"
-                        }`}
-                        plato={plato}
-                        isExpanded={platoExpandidoId === plato.id}
-                        itemEnEdicion={
-                          itemEnEdicion?.platoId === plato.id
-                            ? itemEnEdicion
-                            : null
-                        }
-                        onToggle={() => {
-                          if (platoExpandidoId === plato.id) {
-                            if (itemEnEdicion?.platoId === plato.id) {
-                              cancelarEdicion();
-                            } else {
-                              setPlatoExpandidoId(null);
-                            }
-                          } else {
-                            if (itemEnEdicion) {
-                              setItemEnEdicion(null);
-                              setFiltrosAntesDeEditar(null);
-                            }
-                            setPlatoExpandidoId(plato.id);
-                          }
-                        }}
-                        onAddToCart={(item) => {
-                          agregarAlCarrito(item);
-                          setMensajeCarrito(
-                            `Se agregó ${item.cantidad} ${
-                              item.cantidad === 1 ? "unidad" : "unidades"
-                            } de ${item.nombre} al pedido.`
-                          );
-                        }}
-                        onUpdateCartItem={guardarEdicionCarrito}
-                      />
+                  {categoriaActiva !== "Bebidas" && (
+                    <h2 className="mb-2.5 text-sm font-bold text-zinc-200 sm:text-base lg:text-lg">
+                      Bebidas
+                    </h2>
+                  )}
+                  <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
+                    {platosBebidaAgrupados.map(({ grupo, platos: platosGrupo }) => (
+                      <div key={grupo} className="contents lg:block">
+                        <h3 className="mb-2.5 hidden text-xs font-bold uppercase tracking-wider text-amber-400 lg:block">
+                          {grupo}
+                        </h3>
+                        <div className="contents lg:grid lg:grid-cols-1 lg:gap-4">
+                          {platosGrupo.map((plato) => (
+                            <div
+                              key={`${plato.id}-${
+                                itemEnEdicion?.platoId === plato.id
+                                  ? itemEnEdicion.cartItemId
+                                  : "nuevo"
+                              }`}
+                              className="min-w-0"
+                              style={{ order: ordenBebidaMovil[plato.id] }}
+                            >
+                              <DishCard
+                              key={`${plato.id}-${
+                                itemEnEdicion?.platoId === plato.id
+                                  ? itemEnEdicion.cartItemId
+                                  : "nuevo"
+                              }`}
+                              plato={plato}
+                              isExpanded={platoExpandidoId === plato.id}
+                              itemEnEdicion={
+                                itemEnEdicion?.platoId === plato.id
+                                  ? itemEnEdicion
+                                  : null
+                              }
+                              pedidosHabilitados={abierto}
+                              onPedidoBloqueado={notificarPedidoBloqueado}
+                              onToggle={() => {
+                                if (platoExpandidoId === plato.id) {
+                                  if (itemEnEdicion?.platoId === plato.id) {
+                                    cancelarEdicion();
+                                  } else {
+                                    setPlatoExpandidoId(null);
+                                  }
+                                } else {
+                                  if (itemEnEdicion) {
+                                    setItemEnEdicion(null);
+                                    setFiltrosAntesDeEditar(null);
+                                  }
+                                  setPlatoExpandidoId(plato.id);
+                                }
+                              }}
+                              onAddToCart={(item) => {
+                                if (!agregarAlCarrito(item)) return;
+                                setMensajeCarrito(
+                                  `Se agregó ${item.cantidad} ${
+                                    item.cantidad === 1 ? "unidad" : "unidades"
+                                  } de ${item.nombre}${
+                                    item.variante ? ` (${item.variante})` : ""
+                                  } al pedido.`
+                                );
+                              }}
+                              onUpdateCartItem={guardarEdicionCarrito}
+                            />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </section>
@@ -445,7 +612,9 @@ export default function App() {
 
         <CartDrawer
           inline
-          isOpen={carritoAbierto}
+          isOpen={carritoAbierto && abierto}
+          pedidosHabilitados={abierto}
+          onPedidoBloqueado={notificarPedidoBloqueado}
           onClose={() => setCarritoAbierto(false)}
           carrito={carrito}
           onUpdateQty={actualizarCantidad}
@@ -462,12 +631,34 @@ export default function App() {
         {mensajeCarrito}
       </p>
 
-      <CartBar
-        totalItems={totalItems}
-        subtotal={subtotal}
-        onOpenCart={() => setCarritoAbierto(true)}
-      />
-    </div>
+        {abierto && mensajeCarrito && (
+          <div
+            data-toast="entering"
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none sm:bottom-28"
+          >
+            <div className="pointer-events-auto rounded-2xl border border-white/20 bg-zinc-900/90 backdrop-blur-md px-4 py-3 text-sm text-zinc-200 shadow-2xl shadow-black/80">
+              {mensajeCarrito}
+            </div>
+          </div>
+        )}
+
+        {mostrarBotonesFlotantes && (
+          <CartBar
+            totalItems={totalItems}
+            subtotal={subtotal}
+            onOpenCart={() => {
+              if (!estaAbierto()) {
+                notificarPedidoBloqueado();
+                return;
+              }
+              setCarritoAbierto(true);
+            }}
+          />
+        )}
+      </div>
+
+      {mostrarAvisoCierre && <AvisoCerrado onClose={cerrarAvisoCierre} />}
+    </>
   );
 }
 

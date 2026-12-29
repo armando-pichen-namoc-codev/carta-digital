@@ -1,7 +1,17 @@
-import { INFO_LOCAL } from "../data/menuData";
-export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
-  if (!Array.isArray(carrito) || carrito.length === 0) return;
+import { PLATOS } from "../data/menuData";
+import { estaAbierto } from "./horario";
+import { esUrlWhatsApp } from "./proteccionPedidos";
 
+const TELEFONO_WHATSAPP = "51994598487";
+
+function formatearCoordenadas(ubicacion) {
+  const latitud = Number(ubicacion?.latitud);
+  const longitud = Number(ubicacion?.longitud);
+  if (!Number.isFinite(latitud) || !Number.isFinite(longitud)) return null;
+  return { latitud, longitud };
+}
+
+export function construirMensajePedido({ carrito, datosEntrega, total }) {
   const listaPlatos = carrito
     .map((item) => {
       const esBebida = item.categoria === "Bebidas";
@@ -18,51 +28,113 @@ export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
         !esBebida && Array.isArray(item.sabores) && item.sabores.length > 0
           ? `\n   🍗 Sabores: ${item.sabores.join(" + ")}`
           : "";
+      // Solo se envía el picante si el plato elegido realmente lo permite
+      // (Alitas picantes y Alitas en dos sabores con sabor "picantes").
+      const admitePicante =
+        !esBebida &&
+        PLATOS.some(
+          (plato) => plato.id === item.platoId && plato.picante === true
+        );
       const detallePicante =
-        !esBebida && item.picante ? `\n   🌶️ Picante: ${item.picante}` : "";
+        admitePicante && item.picante
+          ? `\n   🌶️ Picante: ${item.picante}`
+          : "";
+      const detalleSalsas =
+        !esBebida && Array.isArray(item.salsasPorDefecto)
+          ? `\n   🥫 Cremas/Ajíes: ${
+              item.salsasPorDefecto.length > 0
+                ? item.salsasPorDefecto.join(", ")
+                : "Sin salsas"
+            }`
+          : "";
+      // En bebidas con tamaños se envía la medida elegida en las pills.
+      const detalleVariante =
+        esBebida && item.variante
+          ? `\n   📏 Tamaño: ${item.variante}`
+          : "";
       const detalleOpciones = esBebida
-        ? ""
-        : `${detalleSabores}${detallePicante}${detalleExtras}`;
-      const detalleSalsasPorDefecto = Array.isArray(item.salsasPorDefecto)
-        ? `\n   🥫 Salsas gratis: ${
-            item.salsasPorDefecto.length > 0
-              ? item.salsasPorDefecto.join(", ")
-              : "Sin salsas"
-          }`
-        : "";
+        ? detalleVariante
+        : `${detalleSabores}${detallePicante}${detalleExtras}${detalleSalsas}`;
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);
 
-      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}${detalleSalsasPorDefecto}\n   💵 Subtotal: S/ ${subtotalItem}`;
+      return `${esBebida ? "🥤" : "🍱"} *${item.cantidad}x ${item.nombre}*${detalleOpciones}\n   💵 Subtotal: S/ ${subtotalItem}`;
     })
     .join("\n");
-  let bloqueEntrega = "";
-  if (datosEntrega?.tipo === "Mesa") {
-    bloqueEntrega = `🪑 *Modalidad:* En Mesa (Mesa #${datosEntrega.referencia || "Sin número"})`;
-  } else if (datosEntrega?.tipo === "Delivery") {
-    bloqueEntrega = `🛵 *Modalidad:* Delivery\n📍 *Dirección:* ${datosEntrega.referencia || "Por confirmar"}`;
+
+  const bloqueEntrega = [];
+  const tipo = datosEntrega?.tipo;
+
+  if (tipo === "Mesa") {
+    bloqueEntrega.push("🪑 *Modalidad:* En Mesa");
+    bloqueEntrega.push(
+      `🍽️ *Mesa:* ${
+        datosEntrega.numeroMesa || datosEntrega.referencia || "Sin número"
+      }`
+    );
+  } else if (tipo === "Delivery") {
+    bloqueEntrega.push("🛵 *Modalidad:* Delivery");
+    const direccion = datosEntrega.direccion || datosEntrega.referencia || "";
+    bloqueEntrega.push(
+      `📍 *Dirección:* ${direccion || "Ubicación seleccionada en el mapa"}`
+    );
+
+    const coordenadas = formatearCoordenadas(datosEntrega.ubicacion);
+    if (coordenadas) {
+      const { latitud, longitud } = coordenadas;
+      bloqueEntrega.push(
+        `🗺️ *Ubicación:* https://www.google.com/maps/search/?api=1&query=${latitud},${longitud}`
+      );
+    }
   } else {
-    bloqueEntrega = `🛍️ *Modalidad:* Para Recoger en local`;
+    bloqueEntrega.push("🛍️ *Modalidad:* Para Recoger en local");
   }
-  const mensaje = [
-    `🏮 *NUEVO PEDIDO — ${INFO_LOCAL.nombre.toUpperCase()}*`,
-    `--------------------------------`,
-    datosEntrega?.nombreCliente
-      ? `👤 *Cliente:* ${datosEntrega.nombreCliente}`
-      : null,
-    bloqueEntrega,
-    `💳 *Método de pago:* ${datosEntrega?.metodoPago || "Por confirmar"}`,
-    `--------------------------------`,
-    `🧾 *DETALLE DEL PEDIDO:*`,
+
+  let lineaPago = `💳 *Método de pago:* ${
+    datosEntrega?.metodoPago || "Por confirmar"
+  }`;
+  const montoEfectivo = Number(datosEntrega?.montoEfectivo);
+  if (
+    datosEntrega?.metodoPago === "Efectivo" &&
+    Number.isFinite(montoEfectivo) &&
+    montoEfectivo > 0
+  ) {
+    lineaPago += `\n💵 *Paga con:* S/ ${montoEfectivo.toFixed(2)}`;
+  }
+
+  return [
+    "*NUEVO PEDIDO - JAYSO'L ORIENTAL Y BRASAS*",
+    "--------------------------------",
+    `👤 *Cliente:* ${datosEntrega?.nombreCliente || "Por confirmar"}`,
+    ...bloqueEntrega,
+    lineaPago,
+    "--------------------------------",
+    "🧾 *DETALLE DEL PEDIDO:*",
     listaPlatos,
-    `--------------------------------`,
+    "--------------------------------",
     `💰 *TOTAL A PAGAR: S/ ${Number(total).toFixed(2)}*`,
   ]
     .filter(Boolean)
     .join("\n");
-  const telefono = String(INFO_LOCAL.telefonoWhatsApp).replace(/\D/g, "");
-  const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+}
 
+export function abrirEnWhatsApp(url) {
+  if (esUrlWhatsApp(url) && !estaAbierto()) return false;
   window.open(url, "_blank", "noopener,noreferrer");
+  return true;
+}
+
+export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
+  // Se verifica el horario justo antes de abrir WhatsApp, sin confiar en el estado de la UI.
+  if (!estaAbierto()) return null;
+  if (!Array.isArray(carrito) || carrito.length === 0) return null;
+
+  const mensaje = construirMensajePedido({ carrito, datosEntrega, total });
+  const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(
+    mensaje
+  )}`;
+
+  if (!abrirEnWhatsApp(url)) return null;
+  return url;
 }

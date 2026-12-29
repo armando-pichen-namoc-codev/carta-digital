@@ -1,82 +1,119 @@
 import combinadoConPolloImage from "../assets/food/platos/combinado-con-pollo.png";
-import combinadoConCarneImage from "../assets/food/platos/combinado-con-carne.png";
-import combinadoConChanchoImage from "../assets/food/platos/combinado-con-chancho.png";
-import combinadoConLangostinoImage from "../assets/food/platos/combinado-con-langostino.png";
-import combinadoMixtoImage from "../assets/food/platos/combinado-mixto.png";
-import combinadoEspecialImage from "../assets/food/platos/combinado-especial.png";
-import combinadoEspecialDosAlitasImage from "../assets/food/platos/combinado-especial-dos-alitas.png";
 import arrozChaufaDePolloImage from "../assets/food/platos/arroz-chaufa-de-pollo.png";
-import arrozChaufaDeCarneImage from "../assets/food/platos/arroz-chaufa-de-carne.png";
-import arrozChaufaDeChanchoImage from "../assets/food/platos/arroz-chaufa-de-chancho.png";
-import arrozChaufaDeLangostinoImage from "../assets/food/platos/arroz-chaufa-de-langostino.png";
-import arrozChaufaEspecialImage from "../assets/food/platos/arroz-chaufa-especial.png";
-import arrozChaufaMixtoImage from "../assets/food/platos/arroz-chaufa-mixto.png";
-import arrozChaufaPolloDosAlitasImage from "../assets/food/platos/arroz-chaufa-pollo-dos-alitas.png";
 import tallarinConPolloImage from "../assets/food/platos/tallarin-con-pollo.png";
-import tallarinConCarneImage from "../assets/food/platos/tallarin-con-carne.png";
-import tallarinConChanchoImage from "../assets/food/platos/tallarin-con-chancho.png";
-import tallarinConLangostinoImage from "../assets/food/platos/tallarin-con-langostino.png";
-import tallarinEspecialImage from "../assets/food/platos/tallarin-especial.png";
-import tallarin40x40Image from "../assets/food/platos/tallarin-40x40.png";
-import tallarinConPolloDosAlitasImage from "../assets/food/platos/tallarin-con-pollo-dos-alitas.png";
+
 import aeropuertoDePolloImage from "../assets/food/platos/aeropuerto-de-pollo.png";
-import aeropuertoDeCarneImage from "../assets/food/platos/aeropuerto-de-carne.png";
-import aeropuertoConChanchoImage from "../assets/food/platos/aeropuerto-con-chancho.png";
-import aeropuertoConLangostinoImage from "../assets/food/platos/aeropuerto-con-langostino.png";
-import aeropuertoConPolloDosAlitasImage from "../assets/food/platos/aeropuerto-con-pollo-dos-alitas.png";
-import aeropuertoMixtoImage from "../assets/food/platos/aeropuerto-mixto.png";
-import aeropuertoEspecialImage from "../assets/food/platos/aeropuerto-especial.png";
-import aeropuertoPremiumImage from "../assets/food/platos/aeropuerto-premium.png";
 import sopaWantanDePolloImage from "../assets/food/platos/sopa-wantan-de-pollo.png";
-import sopaWantanDeCarneImage from "../assets/food/platos/sopa-wantan-de-carne.png";
-import sopaWantanDeChanchoImage from "../assets/food/platos/sopa-wantan-de-chancho.png";
-import sopaWantanMixtoImage from "../assets/food/platos/sopa-wantan-mixto.png";
-import sopaWantanEspecialImage from "../assets/food/platos/sopa-wantan-especial.png";
 import lomoSaltadoImage from "../assets/food/platos/lomo-saltado.png";
-import polloSaltadoImage from "../assets/food/platos/pollo-saltado.png";
-import caldoDeGallinaImage from "../assets/food/platos/caldo-de-gallina.png";
-import tallarinSaltadoImage from "../assets/food/platos/tallarin-saltado.png";
-import polloBroasterImage from "../assets/food/platos/pollo-broaster.png";
 import polloCrunchConVerdurasImage from "../assets/food/platos/pollo-crunch-con-verduras.png";
-import chanchoConVerdurasImage from "../assets/food/platos/chancho-con-verduras.png";
-import polloChijaukaiImage from "../assets/food/platos/pollo-chijaukai.png";
 import alitasKaypiImage from "../assets/food/platos/alitas-kaypi.png";
-import alitasConTamarindoImage from "../assets/food/platos/alitas-con-tamarindo.png";
-import alitasPicantesImage from "../assets/food/platos/alitas-picantes.png";
-import alitasAlAjoImage from "../assets/food/platos/alitas-al-ajo.png";
-import alitasConVerdurasImage from "../assets/food/platos/alitas-con-verduras.png";
-import alitasConVerdurasMixtasImage from "../assets/food/platos/alitas-con-verduras-mixtas.png";
-import alitasAcevichadasImage from "../assets/food/platos/alitas-acevichadas.png";
-import alitasEnDosSaboresImage from "../assets/food/platos/alitas-en-dos-sabores.png";
-import alitasLimonKayImage from "../assets/food/platos/alitas-limon-kay.png";
-import alitasJaysolImage from "../assets/food/platos/alitas-jaysol.png";
 import unOctavoDePolloImage from "../assets/food/platos/un-octavo-de-pollo.png";
-import unCuartoDePolloImage from "../assets/food/platos/un-cuarto-de-pollo.png";
-import medioPolloImage from "../assets/food/platos/medio-pollo.png";
-import unPolloImage from "../assets/food/platos/un-pollo.png";
-import mostritoDeOctavoImage from "../assets/food/platos/mostrito-de-octavo.png";
-import mostroDeCuartoImage from "../assets/food/platos/mostro-de-cuarto.png";
-import mostritoDeAlitasKaypiImage from "../assets/food/platos/mostrito-de-alitas-kaypi.png";
-import mostroDeAlitasKaypiImage from "../assets/food/platos/mostro-de-alitas-kaypi.png";
-import mostritoAcevichadoImage from "../assets/food/platos/mostrito-acevichado.png";
 import polloConTamarindoImage from "../assets/food/platos/pollo-con-tamarindo.png";
-import tipakayImage from "../assets/food/platos/tipakay.png";
-import polloCrunchPinaDuraznoImage from "../assets/food/platos/pollo-crunch-pina-durazno.png";
-import kamLuWantanImage from "../assets/food/platos/kam-lu-wantan.png";
-import docenaWantanFritoImage from "../assets/food/platos/docena-wantan-frito.png";
-import mediaDocenaWantanFritoImage from "../assets/food/platos/media-docena-wantan-frito.png";
 import wantanFritoImage from "../assets/food/platos/wantan-frito.png";
-import incaKolaPersonalImage from "../assets/food/platos/inca-kola-personal.png";
-import cocaColaPersonalImage from "../assets/food/platos/coca-cola-personal.png";
-import cebadaJarraImage from "../assets/food/platos/cebada-jarra.png";
-import chichaMoradaJarraImage from "../assets/food/platos/chicha-morada-jarra.png";
+
+// Carga automática de imágenes de bebidas:
+// una carpeta por bebida dentro de src/assets/food/bebidas/
+// (ej: coca-cola, inca-kola, cebada, chicha-morada).
+// El nombre del archivo no importa; el de la carpeta indica a qué bebida
+// corresponde. Formatos soportados: jpg, jpeg, png y webp (formato de WhatsApp).
+const EXTENSIONES_BEBIDA = [".jpg", ".jpeg", ".png", ".webp"];
+
+const modulosBebidas = import.meta.glob("../assets/food/bebidas/*/*", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+function normalizarSlug(texto) {
+  return String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const IMAGENES_BEBIDAS = Object.entries(modulosBebidas)
+  .filter(([ruta]) => {
+    const archivo = ruta.split("/").pop()?.toLowerCase() || "";
+    return EXTENSIONES_BEBIDA.some((extension) =>
+      archivo.endsWith(extension)
+    );
+  })
+  .sort(([rutaA], [rutaB]) => rutaA.localeCompare(rutaB))
+  .reduce((mapa, [ruta, url]) => {
+    const partes = ruta.split("/");
+    const carpeta = normalizarSlug(partes[partes.length - 2] || "");
+    if (carpeta && !mapa[carpeta]) mapa[carpeta] = url;
+    return mapa;
+  }, {});
+
+function imagenBebida(slug) {
+  return IMAGENES_BEBIDAS[normalizarSlug(slug)] || null;
+}
+
+// Carga automática de portadas de categorías desde
+// src/assets/food/categorias/<categoria>/.
+// El nombre del archivo no importa; lo que define la categoría es el
+// nombre de la carpeta (ej: combinados/, platos-a-la-carta/).
+// También se aceptan imágenes sueltas en categorias/ con el nombre de
+// la categoría (ej: combinados.jpg) como compatibilidad.
+const EXTENSIONES_CATEGORIA = [".jpg", ".jpeg", ".png", ".webp"];
+
+const modulosCategoriasCarpetas = import.meta.glob(
+  "../assets/food/categorias/*/*",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }
+);
+
+const modulosCategoriasArchivos = import.meta.glob(
+  "../assets/food/categorias/*",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }
+);
+
+function esImagenCategoria(ruta) {
+  const archivo = ruta.split("/").pop()?.toLowerCase() || "";
+  return EXTENSIONES_CATEGORIA.some((extension) =>
+    archivo.endsWith(extension)
+  );
+}
+
+const IMAGENES_CATEGORIA_PERSONALIZADAS = {};
+for (const [ruta, url] of [
+  ...Object.entries(modulosCategoriasCarpetas),
+  ...Object.entries(modulosCategoriasArchivos),
+]) {
+  if (!esImagenCategoria(ruta)) continue;
+  const partes = ruta.split("/");
+  const carpeta = partes[partes.length - 2] || "";
+  const archivo = partes[partes.length - 1] || "";
+  const nombre =
+    carpeta && carpeta !== "categorias"
+      ? carpeta
+      : archivo.replace(/\.[^.]+$/, "");
+  const slug = normalizarSlug(nombre);
+  if (slug && !IMAGENES_CATEGORIA_PERSONALIZADAS[slug]) {
+    IMAGENES_CATEGORIA_PERSONALIZADAS[slug] = url;
+  }
+}
+
+function imagenCategoria(categoria, respaldo) {
+  return IMAGENES_CATEGORIA_PERSONALIZADAS[normalizarSlug(categoria)] || respaldo;
+}
 
 // 1. Datos generales del restaurante
 export const INFO_LOCAL = {
   nombre: "Jayso'l",
   slogan: "Oriental y Brasas",
   telefonoWhatsApp: "51994598487", // 994 598 487 (reservas y sugerencias)
-  abierto: true,
 };
 
 // 2. Las pestañas o botones para filtrar
@@ -101,12 +138,12 @@ export const NIVELES_PICANTE = ["Sin ají", "Picante suave", "Bien picante"];
 
 export const EXTRAS = [
   { id: "alitas", nombre: "2 alitas kaypi", precio: 3.0 },
-  { id: "platanos", nombre: "Porción de plátano frito", precio: 3.0 },
+  { id: "platanos", nombre: "Porción de plátano frito", precio: 2.0 },
   { id: "huevos-inglesa", nombre: "Huevos a la inglesa", precio: 2.0 },
   {
     id: "a-lo-pobre",
     nombre: "Huevo más plátano de freír (a lo pobre)",
-    precio: 5.0,
+    precio: 4.0,
   },
 ];
 
@@ -140,7 +177,7 @@ export const PLATOS = [
     nombre: "Combinado con pollo",
     categoria: "Combinados",
     precio: 12.0,
-    descripcion: "Pollo salteado al wok con arroz chaufa y papas fritas.",
+    descripcion: "Pollo salteado al wok con arroz chaufa.",
     imagen: combinadoConPolloImage,
   },
   {
@@ -148,48 +185,48 @@ export const PLATOS = [
     nombre: "Combinado con carne",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Carne de res al wok con arroz chaufa y papas fritas.",
-    imagen: combinadoConCarneImage,
+    descripcion: "Carne de res al wok con arroz chaufa.",
+    imagen: null,
   },
   {
     id: 3,
     nombre: "Combinado con chancho",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Chancho al wok con arroz chaufa y papas fritas.",
-    imagen: combinadoConChanchoImage,
+    descripcion: "Chancho al wok con arroz chaufa.",
+    imagen: null,
   },
   {
     id: 4,
     nombre: "Combinado con langostino",
     categoria: "Combinados",
     precio: 14.0,
-    descripcion: "Langostinos al wok con arroz chaufa y papas fritas.",
-    imagen: combinadoConLangostinoImage,
+    descripcion: "Langostinos al wok con arroz chaufa.",
+    imagen: null,
   },
   {
     id: 5,
     nombre: "Combinado mixto",
     categoria: "Combinados",
     precio: 15.0,
-    descripcion: "Mezcla de carnes al wok con arroz chaufa y papas fritas.",
-    imagen: combinadoMixtoImage,
+    descripcion: "Mezcla de carnes (pollo, carne de res y chancho) al wok con arroz chaufa.",
+    imagen: null,
   },
   {
     id: 6,
     nombre: "Combinado especial",
     categoria: "Combinados",
     precio: 16.0,
-    descripcion: "Combinado oriental completo con arroz chaufa y papas fritas.",
-    imagen: combinadoEspecialImage,
+    descripcion: "Combinado oriental con arroz chaufa, carnes (pollo, carne de res y chancho) y langostino.",
+    imagen: null,
   },
   {
     id: 7,
     nombre: "Combinado especial + dos alitas",
     categoria: "Combinados",
     precio: 18.0,
-    descripcion: "Combinado especial acompañado de dos alitas de pollo.",
-    imagen: combinadoEspecialDosAlitasImage,
+    descripcion: "Combinado oriental con arroz chaufa, carnes (pollo, carne de res y chancho) y langostino, acompañado de dos alitas de pollo.",
+    imagen: null,
   },
 
   // ── CHAUFAS ─────────────────────────────────────────────────
@@ -207,7 +244,7 @@ export const PLATOS = [
     categoria: "Chaufas",
     precio: 12.0,
     descripcion: "Arroz salteado al wok con carne de res y cebolla china.",
-    imagen: arrozChaufaDeCarneImage,
+    imagen: null,
   },
   {
     id: 10,
@@ -215,7 +252,7 @@ export const PLATOS = [
     categoria: "Chaufas",
     precio: 12.0,
     descripcion: "Arroz salteado al wok con chancho y cebolla china.",
-    imagen: arrozChaufaDeChanchoImage,
+    imagen: null,
   },
   {
     id: 11,
@@ -223,23 +260,23 @@ export const PLATOS = [
     categoria: "Chaufas",
     precio: 13.0,
     descripcion: "Arroz salteado al wok con langostinos y cebolla china.",
-    imagen: arrozChaufaDeLangostinoImage,
+    imagen: null,
   },
   {
     id: 12,
     nombre: "Arroz chaufa especial",
     categoria: "Chaufas",
     precio: 15.0,
-    descripcion: "Arroz chaufa especial con mezcla de carnes.",
-    imagen: arrozChaufaEspecialImage,
+    descripcion: "Arroz salteado al wok con carnes (pollo, carne de res y chancho), langostino y cebolla china.",
+    imagen: null,
   },
   {
     id: 13,
     nombre: "Arroz chaufa mixto",
     categoria: "Chaufas",
     precio: 14.0,
-    descripcion: "Arroz chaufa con combinación de carnes.",
-    imagen: arrozChaufaMixtoImage,
+    descripcion: "Arroz salteado al wok con carnes (pollo, carne de res y chancho) y cebolla china.",
+    imagen: null,
   },
   {
     id: 14,
@@ -247,7 +284,7 @@ export const PLATOS = [
     categoria: "Chaufas",
     precio: 13.0,
     descripcion: "Arroz chaufa de pollo acompañado de dos alitas.",
-    imagen: arrozChaufaPolloDosAlitasImage,
+    imagen: null,
   },
 
   // ── TALLARINES ──────────────────────────────────────────────
@@ -265,7 +302,7 @@ export const PLATOS = [
     categoria: "Tallarines",
     precio: 13.0,
     descripcion: "Tallarín salteado al wok con carne de res y verduras.",
-    imagen: tallarinConCarneImage,
+    imagen: null,
   },
   {
     id: 17,
@@ -273,7 +310,7 @@ export const PLATOS = [
     categoria: "Tallarines",
     precio: 13.0,
     descripcion: "Tallarín salteado al wok con chancho y verduras.",
-    imagen: tallarinConChanchoImage,
+    imagen: null,
   },
   {
     id: 18,
@@ -281,15 +318,15 @@ export const PLATOS = [
     categoria: "Tallarines",
     precio: 14.0,
     descripcion: "Tallarín salteado al wok con langostinos y verduras.",
-    imagen: tallarinConLangostinoImage,
+    imagen: null,
   },
   {
     id: 19,
     nombre: "Tallarín especial",
     categoria: "Tallarines",
     precio: 15.0,
-    descripcion: "Tallarín especial con mezcla de carnes y verduras.",
-    imagen: tallarinEspecialImage,
+    descripcion: "Tallarín salteado al wok con carnes (pollo, carne de res y chancho), langostino y verduras.",
+    imagen: null,
   },
   {
     id: 20,
@@ -297,7 +334,7 @@ export const PLATOS = [
     categoria: "Tallarines",
     precio: 18.0,
     descripcion: "Tallarín salteado al wok en porción de la casa.",
-    imagen: tallarin40x40Image,
+    imagen: null,
   },
   {
     id: 21,
@@ -305,7 +342,7 @@ export const PLATOS = [
     categoria: "Tallarines",
     precio: 13.0,
     descripcion: "Tallarín salteado con pollo y dos alitas de pollo.",
-    imagen: tallarinConPolloDosAlitasImage,
+    imagen: null,
   },
 
   // ── AEROPUERTOS ─────────────────────────────────────────────
@@ -314,7 +351,7 @@ export const PLATOS = [
     nombre: "Aeropuerto de pollo",
     categoria: "Aeropuertos",
     precio: 12.0,
-    descripcion: "Arroz chaufa al wok con pollo, huevo y papas fritas.",
+    descripcion: "Arroz chaufa al wok con pollo, huevo.",
     imagen: aeropuertoDePolloImage,
   },
   {
@@ -322,59 +359,56 @@ export const PLATOS = [
     nombre: "Aeropuerto de carne",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con carne, huevo y papas fritas.",
-    imagen: aeropuertoDeCarneImage,
+    descripcion: "Arroz chaufa al wok con carne, huevo.",
+    imagen: null,
   },
   {
     id: 24,
     nombre: "Aeropuerto con chancho",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con chancho, huevo y papas fritas.",
-    imagen: aeropuertoConChanchoImage,
+    descripcion: "Arroz chaufa al wok con chancho, huevo.",
+    imagen: null,
   },
   {
     id: 25,
     nombre: "Aeropuerto con langostino",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con langostino, huevo y papas fritas.",
-    imagen: aeropuertoConLangostinoImage,
+    descripcion: "Arroz chaufa al wok con langostino, huevo.",
+    imagen: null,
   },
   {
     id: 26,
     nombre: "Aeropuerto con pollo + dos alitas",
     categoria: "Aeropuertos",
     precio: 14.0,
-    descripcion:
-      "Arroz chaufa al wok con pollo, huevo, papas fritas y dos alitas.",
-    imagen: aeropuertoConPolloDosAlitasImage,
+    descripcion: "Arroz chaufa al wok con pollo, huevo y dos alitas.",
+    imagen: null,
   },
   {
     id: 27,
     nombre: "Aeropuerto mixto",
     categoria: "Aeropuertos",
     precio: 15.0,
-    descripcion:
-      "Arroz chaufa al wok con mezcla de carnes, huevo y papas fritas.",
-    imagen: aeropuertoMixtoImage,
+    descripcion: "Arroz chaufa al wok con carnes (pollo, carne de res y chancho) y huevo.",
+    imagen: null,
   },
   {
     id: 28,
     nombre: "Aeropuerto especial",
     categoria: "Aeropuertos",
     precio: 16.0,
-    descripcion: "Arroz chaufa al wok especial con huevo y papas fritas.",
-    imagen: aeropuertoEspecialImage,
+    descripcion: "Arroz chaufa al wok con carnes (pollo, carne de res y chancho), langostino y huevo.",
+    imagen: null,
   },
   {
     id: 72,
     nombre: "Aeropuerto premium",
     categoria: "Aeropuertos",
     precio: 20.0,
-    descripcion:
-      "Arroz chaufa al wok premium con carnes seleccionadas, huevo y papas fritas.",
-    imagen: aeropuertoPremiumImage,
+    descripcion: "Arroz chaufa al wok premium con carnes seleccionadas, huevo.",
+    imagen: null,
   },
 
   // ── SOPAS ───────────────────────────────────────────────────
@@ -392,7 +426,7 @@ export const PLATOS = [
     categoria: "Sopas",
     precio: 10.0,
     descripcion: "Caldo de wantán con carne de res y verduras.",
-    imagen: sopaWantanDeCarneImage,
+    imagen: null,
   },
   {
     id: 31,
@@ -400,23 +434,23 @@ export const PLATOS = [
     categoria: "Sopas",
     precio: 10.0,
     descripcion: "Caldo de wantán con chancho y verduras.",
-    imagen: sopaWantanDeChanchoImage,
+    imagen: null,
   },
   {
     id: 32,
     nombre: "Sopa wantan mixto",
     categoria: "Sopas",
     precio: 12.0,
-    descripcion: "Sopa wantán con mezcla de carnes y verduras.",
-    imagen: sopaWantanMixtoImage,
+    descripcion: "Sopa wantán con carnes (pollo, carne de res y chancho) y verduras.",
+    imagen: null,
   },
   {
     id: 33,
     nombre: "Sopa wantan especial",
     categoria: "Sopas",
     precio: 15.0,
-    descripcion: "Sopa wantán especial con porción surtida.",
-    imagen: sopaWantanEspecialImage,
+    descripcion: "Sopa wantán especial con carnes (pollo, carne de res y chancho), langostino y porción surtida.",
+    imagen: null,
   },
 
   // ── PLATOS A LA CARTA ───────────────────────────────────────
@@ -436,7 +470,7 @@ export const PLATOS = [
     precio: 13.0,
     descripcion:
       "Pollo saltado al wok con cebolla, tomate, papas fritas y arroz.",
-    imagen: polloSaltadoImage,
+    imagen: null,
   },
   {
     id: 36,
@@ -444,7 +478,7 @@ export const PLATOS = [
     categoria: "Platos a la Carta",
     precio: 10.0,
     descripcion: "Caldo de gallina con presas de gallina, papa y huevo.",
-    imagen: caldoDeGallinaImage,
+    imagen: null,
   },
   {
     id: 37,
@@ -452,7 +486,7 @@ export const PLATOS = [
     categoria: "Platos a la Carta",
     precio: 12.0,
     descripcion: "Tallarín saltado al wok con carne y verduras.",
-    imagen: tallarinSaltadoImage,
+    imagen: null,
   },
   {
     id: 38,
@@ -460,7 +494,7 @@ export const PLATOS = [
     categoria: "Platos a la Carta",
     precio: 10.0,
     descripcion: "Pollo broaster crocante acompañado de papas fritas.",
-    imagen: polloBroasterImage,
+    imagen: null,
   },
 
   // ── PLATOS SALADOS ──────────────────────────────────────────
@@ -478,7 +512,7 @@ export const PLATOS = [
     categoria: "Platos Salados",
     precio: 16.0,
     descripcion: "Chancho salteado al wok con verduras frescas.",
-    imagen: chanchoConVerdurasImage,
+    imagen: null,
   },
   {
     id: 41,
@@ -486,7 +520,7 @@ export const PLATOS = [
     categoria: "Platos Salados",
     precio: 18.0,
     descripcion: "Pollo en salsa chijaukai de la casa.",
-    imagen: polloChijaukaiImage,
+    imagen: null,
   },
 
   // ── ALITAS MIXTAS ───────────────────────────────────────────
@@ -504,7 +538,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 16.0,
     descripcion: "Alitas glaseadas en salsa de tamarindo.",
-    imagen: alitasConTamarindoImage,
+    imagen: null,
   },
   {
     id: 44,
@@ -512,7 +546,8 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 16.0,
     descripcion: "Alitas de pollo en salsa picante.",
-    imagen: alitasPicantesImage,
+    imagen: null,
+    picante: true,
   },
   {
     id: 45,
@@ -520,7 +555,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 17.0,
     descripcion: "Alitas de pollo salteadas con ajo.",
-    imagen: alitasAlAjoImage,
+    imagen: null,
   },
   {
     id: 46,
@@ -528,7 +563,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 16.0,
     descripcion: "Alitas de pollo con verduras salteadas.",
-    imagen: alitasConVerdurasImage,
+    imagen: null,
   },
   {
     id: 47,
@@ -536,7 +571,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 18.0,
     descripcion: "Alitas de pollo con verduras mixtas.",
-    imagen: alitasConVerdurasMixtasImage,
+    imagen: null,
   },
   {
     id: 48,
@@ -544,7 +579,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 16.0,
     descripcion: "Alitas de pollo bañadas en salsa acevichada.",
-    imagen: alitasAcevichadasImage,
+    imagen: null,
   },
   {
     id: 49,
@@ -553,8 +588,9 @@ export const PLATOS = [
     precio: 18.0,
     descripcion:
       "Alitas de pollo en dos sabores a escoger: picantes, acevichadas o en salsa de tamarindo.",
-    imagen: alitasEnDosSaboresImage,
+    imagen: null,
     sabores: SABORES_ALITAS_DOS_SABORES,
+    picante: true,
   },
   {
     id: 50,
@@ -562,7 +598,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 16.0,
     descripcion: "Alitas de pollo con toque cítrico de limón y kaypi.",
-    imagen: alitasLimonKayImage,
+    imagen: null,
   },
   {
     id: 51,
@@ -570,7 +606,7 @@ export const PLATOS = [
     categoria: "Alitas Mixtas",
     precio: 20.0,
     descripcion: "Alitas de pollo en la salsa especial de la casa.",
-    imagen: alitasJaysolImage,
+    imagen: null,
   },
 
   // ── POLLO A LA BRASA ────────────────────────────────────────
@@ -588,7 +624,7 @@ export const PLATOS = [
     categoria: "Pollo a la Brasa",
     precio: 15.0,
     descripcion: "Jugoso pollo a la brasa en porción de 1/4.",
-    imagen: unCuartoDePolloImage,
+    imagen: null,
   },
   {
     id: 54,
@@ -596,7 +632,7 @@ export const PLATOS = [
     categoria: "Pollo a la Brasa",
     precio: 28.0,
     descripcion: "Medio pollo a la brasa al estilo de la casa.",
-    imagen: medioPolloImage,
+    imagen: null,
   },
   {
     id: 55,
@@ -604,7 +640,7 @@ export const PLATOS = [
     categoria: "Pollo a la Brasa",
     precio: 50.0,
     descripcion: "Pollo a la brasa entero al estilo de la casa.",
-    imagen: unPolloImage,
+    imagen: null,
   },
   {
     id: 56,
@@ -613,7 +649,7 @@ export const PLATOS = [
     precio: 13.0,
     descripcion:
       "Mostrito con 1/8 de pollo a la brasa, arroz chaufa y papas fritas.",
-    imagen: mostritoDeOctavoImage,
+    imagen: null,
   },
   {
     id: 57,
@@ -622,7 +658,7 @@ export const PLATOS = [
     precio: 16.0,
     descripcion:
       "Mostro con 1/4 de pollo a la brasa, arroz chaufa y papas fritas.",
-    imagen: mostroDeCuartoImage,
+    imagen: null,
   },
   {
     id: 58,
@@ -630,7 +666,7 @@ export const PLATOS = [
     categoria: "Pollo a la Brasa",
     precio: 13.0,
     descripcion: "Mostrito con alitas kaypi, arroz chaufa y papas fritas.",
-    imagen: mostritoDeAlitasKaypiImage,
+    imagen: null,
   },
   {
     id: 59,
@@ -638,7 +674,7 @@ export const PLATOS = [
     categoria: "Pollo a la Brasa",
     precio: 17.0,
     descripcion: "Mostro con alitas kaypi, arroz chaufa y papas fritas.",
-    imagen: mostroDeAlitasKaypiImage,
+    imagen: null,
   },
   {
     id: 71,
@@ -647,7 +683,7 @@ export const PLATOS = [
     precio: 15.0,
     descripcion:
       "Mostrito con pollo crispy bañado en salsa acevichada, arroz chaufa y papas fritas.",
-    imagen: mostritoAcevichadoImage,
+    imagen: null,
   },
 
   // ── PLATOS DULCES ───────────────────────────────────────────
@@ -665,7 +701,7 @@ export const PLATOS = [
     categoria: "Platos Dulces",
     precio: 16.0,
     descripcion: "Pollo crocante en salsa dulce tipakay.",
-    imagen: tipakayImage,
+    imagen: null,
   },
   {
     id: 62,
@@ -673,7 +709,7 @@ export const PLATOS = [
     categoria: "Platos Dulces",
     precio: 17.0,
     descripcion: "Pollo crocante en salsa dulce de piña y durazno.",
-    imagen: polloCrunchPinaDuraznoImage,
+    imagen: null,
   },
   {
     id: 63,
@@ -681,7 +717,7 @@ export const PLATOS = [
     categoria: "Platos Dulces",
     precio: 20.0,
     descripcion: "Wantanes crocantes bañados en salsa agridulce de la casa.",
-    imagen: kamLuWantanImage,
+    imagen: null,
   },
   {
     id: 64,
@@ -689,7 +725,7 @@ export const PLATOS = [
     categoria: "Platos Dulces",
     precio: 6.0,
     descripcion: "Doce wantanes fritos crujientes con salsa agridulce.",
-    imagen: docenaWantanFritoImage,
+    imagen: null,
   },
   {
     id: 65,
@@ -697,7 +733,7 @@ export const PLATOS = [
     categoria: "Platos Dulces",
     precio: 3.0,
     descripcion: "Seis wantanes fritos crujientes con salsa agridulce.",
-    imagen: mediaDocenaWantanFritoImage,
+    imagen: null,
   },
 
   // ── ENTRADAS ────────────────────────────────────────────────
@@ -713,49 +749,117 @@ export const PLATOS = [
   // ── BEBIDAS ─────────────────────────────────────────────────
   {
     id: 67,
-    nombre: "Gaseosa personal Inca Kola",
+    nombre: "Gaseosa Inca Kola",
     categoria: "Bebidas",
-    precio: 3.0,
-    descripcion: "Botella personal de Inca Kola helada.",
-    imagen: incaKolaPersonalImage,
+    grupoBebida: "Gaseosas",
+    precio: 4.0, // Precio de la variante por defecto (personal)
+    descripcion: "Inca Kola helada, personal o de litro y medio.",
+    imagen: imagenBebida("inca-kola"),
+    etiquetaVariantes: "Envase de",
+    variantes: [
+      { id: "personal", nombre: "Personal", precio: 4.0, porDefecto: true },
+      { id: "litro-medio", nombre: "litro y medio", precio: 8.0 },
+    ],
   },
   {
     id: 68,
-    nombre: "Gaseosa personal Coca-Cola",
+    nombre: "Gaseosa Coca-Cola",
     categoria: "Bebidas",
-    precio: 3.0,
-    descripcion: "Botella personal de Coca-Cola helada.",
-    imagen: cocaColaPersonalImage,
+    grupoBebida: "Gaseosas",
+    precio: 4.0, // Precio de la variante por defecto (personal)
+    descripcion: "Coca-Cola helada, personal o de litro y medio.",
+    imagen: imagenBebida("coca-cola"),
+    etiquetaVariantes: "Envase de",
+    variantes: [
+      { id: "personal", nombre: "Personal", precio: 4.0, porDefecto: true },
+      { id: "litro-medio", nombre: "litro y medio", precio: 8.0 },
+    ],
   },
   {
     id: 69,
-    nombre: "Cebada, jarra de un litro",
+    nombre: "Cebada",
     categoria: "Bebidas",
-    precio: 5.0,
-    descripcion: "Jarra de un litro de refresco de cebada.",
-    imagen: cebadaJarraImage,
+    grupoBebida: "Bebidas",
+    precio: 2.0, // Precio de la variante por defecto (vaso)
+    descripcion: "Refresco de cebada helado.",
+    imagen: imagenBebida("cebada"),
+    etiquetaVariantes: "Jarra de",
+    variantes: [
+      { id: "jarra", nombre: "1 litro", precio: 7.0 },
+      { id: "medio", nombre: "medio litro", precio: 3.0 },
+      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
+    ],
   },
   {
     id: 70,
-    nombre: "Chicha morada, jarra de un litro",
+    nombre: "Chicha morada",
     categoria: "Bebidas",
-    precio: 6.0,
-    descripcion: "Jarra de un litro de chicha morada.",
-    imagen: chichaMoradaJarraImage,
+    grupoBebida: "Bebidas",
+    precio: 2.0, // Precio de la variante por defecto (vaso)
+    descripcion: "Refresco de chicha morada helado.",
+    imagen: imagenBebida("chicha-morada"),
+    etiquetaVariantes: "Jarra de",
+    variantes: [
+      { id: "jarra", nombre: "1 litro", precio: 8.0 },
+      { id: "medio", nombre: "medio litro", precio: 4.0 },
+      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
+    ],
+  },
+  {
+    id: 73,
+    nombre: "Fanta 500 ml",
+    categoria: "Bebidas",
+    grupoBebida: "Gaseosas",
+    precio: 3.0,
+    descripcion: "Gaseosa Fanta helada de 500 ml.",
+    imagen: imagenBebida("fanta"),
+  },
+  {
+    id: 74,
+    nombre: "Sprite 500 ml",
+    categoria: "Bebidas",
+    grupoBebida: "Gaseosas",
+    precio: 3.0,
+    descripcion: "Gaseosa Sprite helada de 500 ml.",
+    imagen: imagenBebida("sprite"),
+  },
+  {
+    id: 75,
+    nombre: "Jugo del Valle 500 ml",
+    categoria: "Bebidas",
+    grupoBebida: "Gaseosas",
+    precio: 3.0,
+    descripcion: "Jugo del Valle de 500 ml.",
+    imagen: imagenBebida("jugo-del-valle"),
+  },
+  {
+    id: 76,
+    nombre: "Jugo de maracuyá",
+    categoria: "Bebidas",
+    grupoBebida: "Bebidas",
+    precio: 2.0, // Precio de la variante por defecto (vaso)
+    descripcion: "Jugo de maracuyá natural.",
+    imagen: imagenBebida("jugo-de-maracuya"),
+    etiquetaVariantes: "Jarra de",
+    variantes: [
+      { id: "jarra", nombre: "1 litro", precio: 8.0 },
+      { id: "medio", nombre: "medio litro", precio: 4.0 },
+      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
+    ],
   },
 ];
 
 // 5. Imagen de portada por categoría de comida (1 foto representativa cada una)
 export const IMAGENES_CATEGORIA = {
-  Combinados: combinadoConPolloImage,
-  Chaufas: arrozChaufaDePolloImage,
-  Tallarines: tallarinConPolloImage,
-  Aeropuertos: aeropuertoDePolloImage,
-  Sopas: sopaWantanDePolloImage,
-  "Platos a la Carta": lomoSaltadoImage,
-  "Platos Salados": polloCrunchConVerdurasImage,
-  "Alitas Mixtas": alitasKaypiImage,
-  "Pollo a la Brasa": unOctavoDePolloImage,
-  "Platos Dulces": polloConTamarindoImage,
-  Entradas: wantanFritoImage,
+  Combinados: imagenCategoria("Combinados", combinadoConPolloImage),
+  Chaufas: imagenCategoria("Chaufas", arrozChaufaDePolloImage),
+  Tallarines: imagenCategoria("Tallarines", tallarinConPolloImage),
+  Aeropuertos: imagenCategoria("Aeropuertos", aeropuertoDePolloImage),
+  Sopas: imagenCategoria("Sopas", sopaWantanDePolloImage),
+  "Platos a la Carta": imagenCategoria("Platos a la Carta", lomoSaltadoImage),
+  "Platos Salados": imagenCategoria("Platos Salados", polloCrunchConVerdurasImage),
+  "Alitas Mixtas": imagenCategoria("Alitas Mixtas", alitasKaypiImage),
+  "Pollo a la Brasa": imagenCategoria("Pollo a la Brasa", unOctavoDePolloImage),
+  "Platos Dulces": imagenCategoria("Platos Dulces", polloConTamarindoImage),
+  Entradas: imagenCategoria("Entradas", wantanFritoImage),
 };
