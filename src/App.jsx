@@ -11,6 +11,22 @@ import {
   normalizarTextoBusqueda,
   obtenerTerminosBusqueda,
 } from "./Utils/search";
+import heroArrozChaufa from "./assets/food/platos/hero-arroz-chaufa.jpg";
+import heroTallarinSaltado from "./assets/food/platos/hero-tallarin-saltado.jpg";
+import heroPolloBrasa from "./assets/food/platos/hero-pollo-brasa.jpg";
+import heroLomoSaltado from "./assets/food/platos/hero-lomo-saltado.jpg";
+import heroSopaWantan from "./assets/food/platos/hero-sopa-wantan.jpg";
+import heroAlitas from "./assets/food/platos/hero-alitas.jpg";
+
+const IMAGENES_HERO = [
+  heroArrozChaufa,
+  heroTallarinSaltado,
+  heroPolloBrasa,
+  heroLomoSaltado,
+  heroSopaWantan,
+  heroAlitas,
+];
+const IMAGENES_HERO_CARRUSEL = [...IMAGENES_HERO, ...IMAGENES_HERO];
 
 function puntuarCoincidencia(plato, terminos) {
   const nombre = normalizarTextoBusqueda(plato.nombre);
@@ -216,17 +232,47 @@ export default function App() {
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <main className="min-w-0">
-          <section className="relative mb-6 overflow-hidden rounded-[2rem] border border-zinc-800/80 bg-zinc-900 px-5 py-7 sm:px-8 sm:py-8">
-            <div className="absolute inset-y-0 right-0 w-2/5 bg-gradient-to-l from-orange-500/10 to-transparent" />
-            <div className="relative max-w-xl">
+          <section className="relative mb-6 h-44 w-full select-none overflow-hidden rounded-2xl border border-white/10 sm:h-52">
+            <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-2 py-2 opacity-45">
+              <div className="animate-marquee-left flex w-max gap-2 pr-2">
+                {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
+                  <img
+                    key={`hero-fila-superior-${indice}`}
+                    src={imagen}
+                    alt=""
+                    loading="lazy"
+                    className="w-28 h-20 sm:w-36 sm:h-24 object-cover rounded-xl shrink-0"
+                  />
+                ))}
+              </div>
+              <div className="animate-marquee-right flex w-max gap-2 pr-2">
+                {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
+                  <img
+                    key={`hero-fila-inferior-${indice}`}
+                    src={imagen}
+                    alt=""
+                    loading="lazy"
+                    className="w-28 h-20 sm:w-36 sm:h-24 object-cover rounded-xl shrink-0"
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/50" />
+            <div className="relative z-10 flex h-full max-w-xl flex-col justify-center px-5 sm:px-8">
               <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.28em] text-white/70">
-                Cocina contemporánea
+                CHIFA • POLLERÍA • ALITAS
               </p>
-              <h2 className="font-serif text-2xl leading-tight text-white sm:text-3xl">
-                Fusión Nikkei <span className="text-red-600">&</span> Chifa
+              <h2 className="font-serif text-2xl leading-tight sm:text-3xl">
+                <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+                  Chifa
+                </span>{" "}
+                <span className="text-red-600">&amp;</span>{" "}
+                <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+                  Pollo a la Brasa
+                </span>
               </h2>
               <p className="mt-2 max-w-md text-xs leading-relaxed text-zinc-400 sm:text-sm">
-                Ingredientes intensos, técnica japonesa y el sabor de siempre.
+                Chaufa ahumadito, alitas bravazas y pollo a la brasa al punto.
               </p>
             </div>
           </section>
