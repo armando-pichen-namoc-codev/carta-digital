@@ -113,7 +113,7 @@ function imagenCategoria(categoria, respaldo) {
 export const INFO_LOCAL = {
   nombre: "Jayso'l",
   slogan: "Oriental y Brasas",
-  telefonoWhatsApp: "51994598487", // 994 598 487 (reservas y sugerencias)
+  telefonoWhatsApp: "51927976608", // 927 976 608 (reservas y sugerencias)
 };
 
 // 2. Las pestañas o botones para filtrar
