@@ -1,4 +1,4 @@
-import { MENSAJE_CERRADO, estaAbierto } from "./horario";
+import { MENSAJE_CERRADO, estaAbierto, estaSincronizada } from "./horario";
 
 const PATRON_URL_WHATSAPP =
   /^(?:https?:\/\/(?:wa\.me|(?:api|web|chat)\.whatsapp\.com)(?:[/?#]|$)|whatsapp:\/\/)/i;
@@ -23,6 +23,9 @@ function instalarProteccionWindowOpen() {
 
   const abrirNativo = window.open.bind(window);
   const abrirProtegido = function abrirProtegido(url, ...resto) {
+    // No bloquear hasta que la hora se haya sincronizado con el servidor.
+    // Así evitamos falsos positivos por el reloj local del dispositivo.
+    if (!estaSincronizada()) return abrirNativo(url, ...resto);
     if (esUrlWhatsApp(url) && !estaAbierto()) {
       throw new Error(MENSAJE_CERRADO);
     }
@@ -49,6 +52,7 @@ function instalarBloqueoEnlaces() {
   if (typeof document === "undefined") return;
 
   const bloquearEnlaceWhatsApp = (evento) => {
+    if (!estaSincronizada()) return;
     if (estaAbierto()) return;
 
     const objetivo = evento.target;

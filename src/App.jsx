@@ -69,8 +69,11 @@ export default function App() {
   const [mensajeCarrito, setMensajeCarrito] = useState("");
   const [itemEnEdicion, setItemEnEdicion] = useState(null);
   const [filtrosAntesDeEditar, setFiltrosAntesDeEditar] = useState(null);
-  const [abierto, setAbierto] = useState(() => estaAbierto());
+  // Empieza asumiendo abierto para no bloquear la UI antes de sincronizar
+  // la hora con el servidor. El estado real se confirma en el useEffect abajo.
+  const [abierto, setAbierto] = useState(true);
   const [avisoCierreVisible, setAvisoCierreVisible] = useState(false);
+  const [horaSincronizada, setHoraSincronizada] = useState(false);
 
   const terminosBusqueda = useMemo(
     () => obtenerTerminosBusqueda(busqueda),
@@ -173,7 +176,8 @@ export default function App() {
   };
 
   const cerrarAvisoCierre = () => setAvisoCierreVisible(false);
-  const mostrarAvisoCierre = !abierto && avisoCierreVisible;
+  // Solo se muestra el aviso de cerrado después de confirmar la hora con el servidor.
+  const mostrarAvisoCierre = horaSincronizada && !abierto && avisoCierreVisible;
 
   const agregarAlCarrito = (nuevoItem) => {
     if (!estaAbierto()) {
@@ -305,6 +309,7 @@ export default function App() {
       const abiertoAhora = estaAbierto();
       setAbierto(abiertoAhora);
       if (abiertoAhora) setAvisoCierreVisible(false);
+      setHoraSincronizada(true);
     };
 
     const sincronizarYActualizar = () => {

@@ -28,12 +28,21 @@ const formatearPartes = formateadorHora.formatToParts.bind(formateadorHora);
 let baseTiempoServidor = null;
 let desfaseServidorSinPerformance = 0;
 let sincronizacionEnCurso = null;
+let horaSincronizada = false;
 
 export const MENSAJE_CERRADO_TITULO = "Aún no abrimos,";
 export const MENSAJE_CERRADO_GRACIAS = "gracias por su preferencia";
 export const MENSAJE_CERRADO = `${MENSAJE_CERRADO_TITULO} ${MENSAJE_CERRADO_GRACIAS}.`;
 
 export const HORARIO_ATENCION_TEXTO = "7:00 p.m. a 1:30 a.m.";
+
+export function estaSincronizada() {
+  return horaSincronizada;
+}
+
+export function marcarSincronizada() {
+  horaSincronizada = true;
+}
 
 function obtenerMinutosDelDiaPeru(epochMs) {
   const partes = formatearPartes(new NativeDate(epochMs));
@@ -122,6 +131,7 @@ export function sincronizarHoraServidor() {
     }
   })().finally(() => {
     sincronizacionEnCurso = null;
+    marcarSincronizada();
   });
 
   return sincronizacionEnCurso;
