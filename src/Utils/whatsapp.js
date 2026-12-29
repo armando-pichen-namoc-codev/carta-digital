@@ -2,7 +2,7 @@ import { PLATOS } from "../data/menuData";
 import { estaAbierto } from "./horario";
 import { esUrlWhatsApp } from "./proteccionPedidos";
 
-const TELEFONO_WHATSAPP = "51994598487";
+const TELEFONO_WHATSAPP = "51927976608";
 
 function formatearCoordenadas(ubicacion) {
   const latitud = Number(ubicacion?.latitud);
@@ -47,14 +47,13 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
                 : "Sin salsas"
             }`
           : "";
-      // En bebidas con tamaños se envía la medida elegida en las pills.
+      // En platos con variantes (p.ej. Wantan frito: Media docena / Docena)
+      // se envía la opción elegida en las pills.
       const detalleVariante =
-        esBebida && item.variante
-          ? `\n   📏 Tamaño: ${item.variante}`
-          : "";
+        item.variante ? `\n   📏 Porción: ${item.variante}` : "";
       const detalleOpciones = esBebida
         ? detalleVariante
-        : `${detalleSabores}${detallePicante}${detalleExtras}${detalleSalsas}`;
+        : `${detalleSabores}${detallePicante}${detalleVariante}${detalleExtras}${detalleSalsas}`;
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);

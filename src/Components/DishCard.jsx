@@ -21,9 +21,11 @@ import {
 
 function obtenerSaboresIniciales(plato, itemEnEdicion) {
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
-  if (saboresDisponibles.length < 2) return [];
+  const maxSabores = plato.maxSabores || 2;
+  const cantidad = Math.min(maxSabores, saboresDisponibles.length);
+  if (saboresDisponibles.length < cantidad) return [];
   const guardados = itemEnEdicion?.sabores;
-  if (Array.isArray(guardados) && guardados.length === 2) {
+  if (Array.isArray(guardados) && guardados.length > 0 && guardados.length <= maxSabores) {
     const ids = guardados
       .map(
         (valor) =>
@@ -32,9 +34,9 @@ function obtenerSaboresIniciales(plato, itemEnEdicion) {
           )?.id
       )
       .filter(Boolean);
-    if (ids.length === 2) return ids;
+    if (ids.length > 0) return ids;
   }
-  return [saboresDisponibles[0].id, saboresDisponibles[1].id];
+  return saboresDisponibles.slice(0, cantidad).map((s) => s.id);
 }
 
 const ESTILOS_SABOR = {
@@ -85,11 +87,13 @@ function SelectorSabores({
   saboresDisponibles,
   saboresSeleccionados,
   onSeleccionarSabor,
+  maxSabores = 2,
 }) {
   const idBase = useId();
   const cantidadSeleccionados = saboresSeleccionados.filter(Boolean).length;
+  const puedeSeleccionarMas = cantidadSeleccionados < maxSabores;
 
-  const manejarTeclado = (event, indiceSabor, indiceOpcion) => {
+  const manejarTeclado = (event, indiceOpcion) => {
     const total = saboresDisponibles.length;
     let indiceSiguiente = null;
 
@@ -107,96 +111,81 @@ function SelectorSabores({
 
     event.preventDefault();
     const siguienteOpcion = saboresDisponibles[indiceSiguiente];
-    onSeleccionarSabor(indiceSabor, siguienteOpcion.id);
+    onSeleccionarSabor(siguienteOpcion.id);
     const botones =
-      event.currentTarget.parentElement?.querySelectorAll('[role="radio"]');
+      event.currentTarget.parentElement?.querySelectorAll('[role="checkbox"]');
     botones?.[indiceSiguiente]?.focus();
+  };
+
+  const manejarClickSabor = (idSabor) => {
+    const yaSeleccionado = saboresSeleccionados.includes(idSabor);
+    if (!yaSeleccionado && !puedeSeleccionarMas) {
+      alert(`No puedes elegir más de ${maxSabores} sabores.`);
+      return;
+    }
+    onSeleccionarSabor(idSabor);
   };
 
   return (
     <fieldset className="mt-4 min-w-0">
       <legend className="mb-3 flex w-full items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
         <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-amber-400" />
-        Elige tus 2 sabores
+        Elige tus sabores (máximo {maxSabores})
         <span className="ml-auto rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold tabular-nums tracking-normal text-amber-300">
-          {cantidadSeleccionados}/2
+          {cantidadSeleccionados}/{maxSabores}
         </span>
       </legend>
-      <div className="grid grid-cols-1 gap-4">
-        {[0, 1].map((indiceSabor) => {
-          const idEtiqueta = `${idBase}-sabor-${indiceSabor}`;
+      <div
+        role="radiogroup"
+        aria-label="Selección de sabores"
+        className="grid grid-cols-3 gap-2 sm:gap-2.5"
+      >
+        {saboresDisponibles.map((opcion, indiceOpcion) => {
+          const seleccionado = saboresSeleccionados.includes(opcion.id);
+          const estilo =
+            ESTILOS_SABOR[opcion.id] || ESTILO_SABOR_POR_DEFECTO;
+          const { Icono } = estilo;
+
           return (
-            <div
-              key={indiceSabor}
-              className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-950/60 p-3.5 sm:p-4"
+            <button
+              key={opcion.id}
+              type="button"
+              role="checkbox"
+              aria-checked={seleccionado}
+              tabIndex={seleccionado ? 0 : -1}
+              onClick={() => manejarClickSabor(opcion.id)}
+              onKeyDown={(event) => manejarTeclado(event, indiceOpcion)}
+              disabled={!seleccionado && !puedeSeleccionarMas}
+              className={`relative flex h-full min-h-[5.5rem] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                seleccionado
+                  ? estilo.botonSeleccionado
+                  : estilo.botonNoSeleccionado
+              } ${!seleccionado && !puedeSeleccionarMas
+                ? "opacity-50 cursor-not-allowed"
+                : ""}`}
             >
-              <p
-                id={idEtiqueta}
-                className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-zinc-200"
-              >
+              {seleccionado && (
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-amber-400"
-                />
-                Sabor {indiceSabor + 1}
-              </p>
-              <div
-                role="radiogroup"
-                aria-labelledby={idEtiqueta}
-                className="grid grid-cols-3 gap-2 sm:gap-2.5"
+                  className={`absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full shadow-sm ${estilo.check}`}
+                >
+                  <Check className="h-3 w-3" strokeWidth={3} />
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-200 ease-out ${
+                  seleccionado
+                    ? estilo.iconoSeleccionado
+                    : "border-zinc-800 bg-zinc-900"
+                }`}
               >
-                {saboresDisponibles.map((opcion, indiceOpcion) => {
-                  const seleccionado =
-                    saboresSeleccionados[indiceSabor] === opcion.id;
-                  const estilo =
-                    ESTILOS_SABOR[opcion.id] || ESTILO_SABOR_POR_DEFECTO;
-                  const { Icono } = estilo;
-
-                  return (
-                    <button
-                      key={opcion.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={seleccionado}
-                      tabIndex={seleccionado ? 0 : -1}
-                      onClick={() =>
-                        onSeleccionarSabor(indiceSabor, opcion.id)
-                      }
-                      onKeyDown={(event) =>
-                        manejarTeclado(event, indiceSabor, indiceOpcion)
-                      }
-                      className={`relative flex h-full min-h-[5.5rem] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
-                        seleccionado
-                          ? estilo.botonSeleccionado
-                          : estilo.botonNoSeleccionado
-                      }`}
-                    >
-                      {seleccionado && (
-                        <span
-                          aria-hidden="true"
-                          className={`absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full shadow-sm ${estilo.check}`}
-                        >
-                          <Check className="h-3 w-3" strokeWidth={3} />
-                        </span>
-                      )}
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-200 ease-out ${
-                          seleccionado
-                            ? estilo.iconoSeleccionado
-                            : "border-zinc-800 bg-zinc-900"
-                        }`}
-                      >
-                        <Icono className={`h-4 w-4 ${estilo.icono}`} />
-                      </span>
-                      <span className="text-xs font-semibold leading-snug">
-                        {opcion.nombre}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                <Icono className={`h-4 w-4 ${estilo.icono}`} />
+              </span>
+              <span className="text-xs font-semibold leading-snug">
+                {opcion.nombre}
+              </span>
+            </button>
           );
         })}
       </div>
@@ -214,6 +203,11 @@ function PersonalizacionPlato({
   indicePicante,
   setIndicePicante,
   picanteOculto,
+  maxSabores = 2,
+  precioConVariante = 0,
+  varianteSeleccionada = null,
+  variantesPlato = [],
+  setVarianteId = () => {},
   pedidosHabilitados = true,
   onPedidoBloqueado,
 }) {
@@ -221,21 +215,28 @@ function PersonalizacionPlato({
   const ofreceSalsasPorDefecto =
     !esBebida && incluyeSalsasPorDefecto(plato);
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
-  const permiteDosSabores = saboresDisponibles.length >= 2;
+  const permiteSabores = saboresDisponibles.length > 0 && maxSabores > 0;
   const [extrasSeleccionados, setExtrasSeleccionados] = useState(() => {
     if (!Array.isArray(itemEnEdicion?.extras)) return [];
     return EXTRAS.filter((opcion) =>
       itemEnEdicion.extras.some((extra) => extra.id === opcion.id)
     ).map((opcion) => opcion.id);
   });
+  const salsasFiltradas =
+    plato.categoria === "Sopas"
+      ? SALSAS_POR_DEFECTO.filter(
+          (salsa) => salsa.nombre !== "Mayonesa" && salsa.nombre !== "Ketchup"
+        )
+      : SALSAS_POR_DEFECTO;
+
   const [salsasPorDefectoIds, setSalsasPorDefectoIds] = useState(() => {
     if (!ofreceSalsasPorDefecto) return [];
     if (Array.isArray(itemEnEdicion?.salsasPorDefecto)) {
-      return SALSAS_POR_DEFECTO.filter((opcion) =>
+      return salsasFiltradas.filter((opcion) =>
         itemEnEdicion.salsasPorDefecto.includes(opcion.nombre)
       ).map((opcion) => opcion.id);
     }
-    return SALSAS_POR_DEFECTO.map((opcion) => opcion.id);
+    return salsasFiltradas.map((opcion) => opcion.id);
   });
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
 
@@ -245,17 +246,18 @@ function PersonalizacionPlato({
     esPlatoConPicante && !picanteOculto ? picante : null;
   const mostrarPicante = esPlatoConPicante && !esBebida && !picanteOculto;
   const ajustePicanteAutomatico =
-    permiteDosSabores &&
+    permiteSabores &&
     saboresSeleccionados.includes("picantes") &&
     indicePicante === NIVELES_PICANTE.length - 1;
-  const nombresSaboresSeleccionados = permiteDosSabores
-    ? saboresSeleccionados
-        .map(
-          (id) =>
-            saboresDisponibles.find((opcion) => opcion.id === id)?.nombre
-        )
-        .filter(Boolean)
-    : undefined;
+  const nombresSaboresSeleccionados =
+    permiteSabores
+      ? saboresSeleccionados
+          .map(
+            (id) =>
+              saboresDisponibles.find((opcion) => opcion.id === id)?.nombre
+          )
+          .filter(Boolean)
+      : undefined;
   const extrasAplicados = esBebida
     ? []
     : EXTRAS.filter((opcion) => extrasSeleccionados.includes(opcion.id));
@@ -266,12 +268,11 @@ function PersonalizacionPlato({
   const salsasPorDefecto = SALSAS_POR_DEFECTO.filter((opcion) =>
     salsasPorDefectoIds.includes(opcion.id)
   ).map((opcion) => opcion.nombre);
-  const precioUnitario = plato.precio + totalExtras;
+  const precioUnitario = precioConVariante + totalExtras;
   const subtotal = precioUnitario * cantidad;
   const saboresCompletos =
-    !permiteDosSabores ||
-    (saboresSeleccionados.length === 2 &&
-      new Set(saboresSeleccionados).size === 2);
+    !permiteSabores ||
+    saboresSeleccionados.length > 0;
 
   const alternarSalsaPorDefecto = (id) => {
     setSalsasPorDefectoIds((previos) =>
@@ -302,13 +303,17 @@ function PersonalizacionPlato({
       extrasAplicados.length > 0
         ? `-${extrasAplicados.map((extra) => extra.id).join(",")}`
         : "";
-    const claveSabores = permiteDosSabores
-      ? `-${saboresSeleccionados.join(",")}`
+    const claveSabores =
+      permiteSabores && saboresSeleccionados.length > 0
+        ? `-${saboresSeleccionados.join(",")}`
+        : "";
+    const claveVariante = varianteSeleccionada
+      ? `-${varianteSeleccionada.id}`
       : "";
     const item = {
       cartItemId: esBebida
-        ? `${plato.id}-bebida`
-        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}`,
+        ? `${plato.id}-bebida${varianteSeleccionada ? `-${varianteSeleccionada.id}` : ""}`
+        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}${claveVariante}`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
@@ -319,6 +324,8 @@ function PersonalizacionPlato({
       salsasPorDefecto: ofreceSalsasPorDefecto
         ? salsasPorDefecto
         : undefined,
+      variante: varianteSeleccionada?.nombre || null,
+      varianteId: varianteSeleccionada?.id || null,
       precioUnitario,
       cantidad,
     };
@@ -519,6 +526,36 @@ function PersonalizacionPlato({
         </p>
       </div>
 
+      {variantesPlato.length > 0 && (
+        <div
+          role="group"
+          aria-label={`${plato.etiquetaVariantes || "Tamaño de"} ${plato.nombre}`}
+          className="mt-3 grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${variantesPlato.length}, minmax(0, 1fr))`,
+          }}
+        >
+          {variantesPlato.map((variante) => {
+            const activa = variante.id === varianteSeleccionada?.id;
+            return (
+              <button
+                key={variante.id}
+                type="button"
+                onClick={() => setVarianteId(variante.id)}
+                aria-pressed={activa}
+                className={`flex min-w-0 cursor-pointer items-center justify-center rounded-full border px-2 py-2 transition-colors duration-200 ${
+                  activa
+                    ? "border-amber-400 bg-amber-400/15 text-amber-300"
+                    : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-400/50 hover:bg-zinc-900 hover:text-white"
+                }`}
+              >
+                <TextoAjustadoPill texto={variante.nombre} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {ofreceSalsasPorDefecto && (
         <fieldset className="min-w-0">
           <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
@@ -532,7 +569,7 @@ function PersonalizacionPlato({
             Van incluidas. Toca una salsa para quitarla o volver a agregarla.
           </p>
           <div className="flex flex-wrap gap-2.5">
-            {SALSAS_POR_DEFECTO.map((opcion) => {
+            {salsasFiltradas.map((opcion) => {
               const seleccionada = salsasPorDefectoIds.includes(opcion.id);
               return (
                 <button
@@ -703,34 +740,35 @@ export default function DishCard({
   onPedidoBloqueado,
 }) {
   const esBebida = plato.categoria === "Bebidas";
-  const variantesBebida =
-    esBebida && Array.isArray(plato.variantes) ? plato.variantes : [];
+  const variantesPlato =
+    Array.isArray(plato.variantes) ? plato.variantes : [];
   const [varianteId, setVarianteId] = useState(() => {
-    const guardada = variantesBebida.find(
+    const guardada = variantesPlato.find(
       (variante) => variante.id === itemEnEdicion?.varianteId
     );
     if (guardada) return guardada.id;
-    const porDefecto = variantesBebida.find((variante) => variante.porDefecto);
-    return porDefecto?.id || variantesBebida[0]?.id || null;
+    const porDefecto = variantesPlato.find((variante) => variante.porDefecto);
+    return porDefecto?.id || variantesPlato[0]?.id || null;
   });
   const varianteSeleccionada =
-    variantesBebida.find((variante) => variante.id === varianteId) ||
-    variantesBebida[variantesBebida.length - 1] ||
+    variantesPlato.find((variante) => variante.id === varianteId) ||
+    variantesPlato[variantesPlato.length - 1] ||
     null;
-  const precioBebida = varianteSeleccionada?.precio ?? plato.precio;
-  const precioActual = esBebida ? precioBebida : plato.precio;
+  const precioConVariante = varianteSeleccionada?.precio ?? plato.precio;
+  const precioActual = precioConVariante;
   const [cantidadBebida, setCantidadBebida] = useState(
     itemEnEdicion?.cantidad || 1
   );
   const tarjetaExpandida = !esBebida && isExpanded;
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
-  const permiteDosSabores = saboresDisponibles.length >= 2;
+  const maxSabores = plato.maxSabores || 2;
+  const permiteSabores = saboresDisponibles.length > 0 && maxSabores > 0;
   const [saboresSeleccionados, setSaboresSeleccionados] = useState(() =>
     obtenerSaboresIniciales(plato, itemEnEdicion)
   );
   const hayPicanteEntreSabores =
-    permiteDosSabores && saboresSeleccionados.includes("picantes");
-  const picanteOculto = permiteDosSabores && !hayPicanteEntreSabores;
+    permiteSabores && saboresSeleccionados.includes("picantes");
+  const picanteOculto = permiteSabores && !hayPicanteEntreSabores;
   const [indicePicante, setIndicePicante] = useState(() => {
     if (hayPicanteEntreSabores) return NIVELES_PICANTE.length - 1;
     const indice = NIVELES_PICANTE.indexOf(itemEnEdicion?.picante);
@@ -746,7 +784,7 @@ export default function DishCard({
         : saboresPorDefecto
     );
     setIndicePicante(
-      permiteDosSabores && saboresPorDefecto.includes("picantes")
+      permiteSabores && saboresPorDefecto.includes("picantes")
         ? NIVELES_PICANTE.length - 1
         : 0
     );
@@ -761,16 +799,22 @@ export default function DishCard({
     onToggle();
   };
 
-  const seleccionarSabor = (indiceSabor, idSabor) => {
-    const nuevosSabores = [...saboresSeleccionados];
-    const otroIndice = indiceSabor === 0 ? 1 : 0;
-    if (nuevosSabores[otroIndice] === idSabor) {
-      nuevosSabores[otroIndice] = nuevosSabores[indiceSabor];
+  const seleccionarSabor = (idSabor) => {
+    const yaSeleccionado = saboresSeleccionados.includes(idSabor);
+    if (yaSeleccionado) {
+      setSaboresSeleccionados(
+        saboresSeleccionados.filter((id) => id !== idSabor)
+      );
+    } else {
+      setSaboresSeleccionados([...saboresSeleccionados, idSabor]);
     }
-    nuevosSabores[indiceSabor] = idSabor;
-    setSaboresSeleccionados(nuevosSabores);
+    const nuevosSabores = yaSeleccionado
+      ? saboresSeleccionados.filter((id) => id !== idSabor)
+      : [...saboresSeleccionados, idSabor];
     if (nuevosSabores.includes("picantes")) {
       setIndicePicante(NIVELES_PICANTE.length - 1);
+    } else if (nuevosSabores.length === 0) {
+      setIndicePicante(0);
     }
   };
 
@@ -791,7 +835,7 @@ export default function DishCard({
       variante: varianteSeleccionada?.nombre || null,
       varianteId: varianteSeleccionada?.id || null,
       extras: [],
-      precioUnitario: precioBebida,
+      precioUnitario: precioConVariante,
       cantidad: cantidadBebida,
     };
 
@@ -932,11 +976,12 @@ export default function DishCard({
               <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
                 {plato.descripcion}
               </p>
-              {tarjetaExpandida && permiteDosSabores && (
+              {tarjetaExpandida && permiteSabores && (
                 <SelectorSabores
                   saboresDisponibles={saboresDisponibles}
                   saboresSeleccionados={saboresSeleccionados}
                   onSeleccionarSabor={seleccionarSabor}
+                  maxSabores={maxSabores}
                 />
               )}
               {incluyeSalsasPorDefecto(plato) && (
@@ -981,35 +1026,7 @@ export default function DishCard({
         </div>
       )}
 
-      {esBebida && variantesBebida.length > 0 && (
-        <div
-          className="mt-3 grid gap-1.5"
-          style={{
-            gridTemplateColumns: `repeat(${variantesBebida.length}, minmax(0, 1fr))`,
-          }}
-          role="group"
-          aria-label={`${plato.etiquetaVariantes || "Tamaño de"} ${plato.nombre}`}
-        >
-          {variantesBebida.map((variante) => {
-            const activa = variante.id === varianteSeleccionada?.id;
-            return (
-              <button
-                key={variante.id}
-                type="button"
-                onClick={() => setVarianteId(variante.id)}
-                aria-pressed={activa}
-                className={`flex min-w-0 cursor-pointer items-center justify-center rounded-full border px-2 py-2 transition-colors duration-200 ${
-                  activa
-                    ? "border-amber-400 bg-amber-400/15 text-amber-300"
-                    : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-400/50 hover:bg-zinc-900 hover:text-white"
-                }`}
-              >
-                <TextoAjustadoPill texto={variante.nombre} />
-              </button>
-            );
-          })}
-        </div>
-      )}
+
 
       {esBebida && (
         <div className="mt-3 flex items-center gap-3">
@@ -1054,11 +1071,12 @@ export default function DishCard({
       )}
 
       <div id={`personalizar-plato-${plato.id}`} className="min-w-0">
-        {tarjetaExpandida && enListado && permiteDosSabores && (
+        {tarjetaExpandida && enListado && permiteSabores && (
           <SelectorSabores
             saboresDisponibles={saboresDisponibles}
             saboresSeleccionados={saboresSeleccionados}
             onSeleccionarSabor={seleccionarSabor}
+            maxSabores={maxSabores}
           />
         )}
         {tarjetaExpandida && (
@@ -1073,6 +1091,11 @@ export default function DishCard({
             indicePicante={indicePicante}
             setIndicePicante={setIndicePicante}
             picanteOculto={picanteOculto}
+            maxSabores={maxSabores}
+            precioConVariante={precioConVariante}
+            varianteSeleccionada={varianteSeleccionada}
+            variantesPlato={variantesPlato}
+            setVarianteId={setVarianteId}
             pedidosHabilitados={pedidosHabilitados}
             onPedidoBloqueado={onPedidoBloqueado}
           />

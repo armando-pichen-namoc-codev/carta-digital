@@ -452,6 +452,22 @@ export const PLATOS = [
     descripcion: "Sopa wantán especial con carnes (pollo, carne de res y chancho), langostino y porción surtida.",
     imagen: null,
   },
+  {
+    id: 77,
+    nombre: "Caldo de gallina",
+    categoria: "Sopas",
+    precio: 10.0,
+    descripcion: "Caldo de gallina con presas de gallina, papa y huevo.",
+    imagen: null,
+  },
+  {
+    id: 78,
+    nombre: "Aguadito",
+    categoria: "Sopas",
+    precio: 4.0,
+    descripcion: "Aguadito de pollo con arroz, cilantro y verduras.",
+    imagen: null,
+  },
 
   // ── PLATOS A LA CARTA ───────────────────────────────────────
   {
@@ -608,6 +624,23 @@ export const PLATOS = [
     descripcion: "Alitas de pollo en la salsa especial de la casa.",
     imagen: null,
   },
+  {
+    id: 79,
+    nombre: "Combo de alitas",
+    categoria: "Alitas Mixtas",
+    precio: 22.0,
+    descripcion: "Porción de arroz chaufa, porción de papas fritas y 6 alitas con salsa a elegir: picantes, acevichadas, en salsa de tamarindo, limón kay o al ajo.",
+    imagen: null,
+    sabores: [
+      { id: "picantes", nombre: "Picantes" },
+      { id: "acevichadas", nombre: "Acevichadas" },
+      { id: "tamarindo", nombre: "Tamarindo" },
+      { id: "limon-kay", nombre: "Limón Kay" },
+      { id: "ajo", nombre: "Al ajo" },
+    ],
+    picante: true,
+    maxSabores: 3,
+  },
 
   // ── POLLO A LA BRASA ────────────────────────────────────────
   {
@@ -741,9 +774,14 @@ export const PLATOS = [
     id: 66,
     nombre: "Wantan frito",
     categoria: "Entradas",
-    precio: 6.0, // El flyer no muestra precio en Entradas; se asumió docena
+    precio: 3.0,
     descripcion: "Wantanes fritos crujientes con salsa de la casa.",
     imagen: wantanFritoImage,
+    etiquetaVariantes: "Porción de",
+    variantes: [
+      { id: "media-docena", nombre: "Media docena", precio: 3.0, porDefecto: true },
+      { id: "docena", nombre: "Docena", precio: 6.0 },
+    ],
   },
 
   // ── BEBIDAS ─────────────────────────────────────────────────

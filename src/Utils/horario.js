@@ -1,5 +1,5 @@
-// Horario de atención: 7:00 p.m. a 1:30 a.m. (hora de Perú).
-const HORA_APERTURA = 19 * 60;
+// Horario de atención: 4:00 p.m. a 1:30 a.m. (hora de Perú).
+const HORA_APERTURA = 16 * 60;
 const HORA_CIERRE = 1 * 60 + 30;
 
 // Guardamos referencias nativas al cargar el módulo para que la hora no pueda
@@ -34,7 +34,7 @@ export const MENSAJE_CERRADO_TITULO = "Aún no abrimos,";
 export const MENSAJE_CERRADO_GRACIAS = "gracias por su preferencia";
 export const MENSAJE_CERRADO = `${MENSAJE_CERRADO_TITULO} ${MENSAJE_CERRADO_GRACIAS}.`;
 
-export const HORARIO_ATENCION_TEXTO = "7:00 p.m. a 1:30 a.m.";
+export const HORARIO_ATENCION_TEXTO = "4:00 p.m. a 1:30 a.m.";
 
 export function estaSincronizada() {
   return horaSincronizada;

@@ -69,9 +69,18 @@ export default function CartDrawer({
   );
   const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
 
+  // Aguadito no genera costo de taper (S/ 1 por cada taper).
+  const itemsConTaper = carrito.filter(
+    (item) => item.nombre !== "Aguadito" && item.platoId !== 78
+  );
+  const totalItemsConTaper = itemsConTaper.reduce(
+    (suma, item) => suma + item.cantidad,
+    0
+  );
+
   const costoTaper =
     (tipoEntrega === "Recojo" || tipoEntrega === "Delivery")
-      ? totalItems * 1
+      ? totalItemsConTaper * 1
       : 0;
   const totalConTaper = total + costoTaper;
 
