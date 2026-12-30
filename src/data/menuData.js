@@ -345,7 +345,7 @@ export const PLATOS = [
     nombre: "Tallarín 40 x 40",
     categoria: "Tallarines",
     precio: 18.0,
-    descripcion: "Tallarín salteado al wok en porción de la casa.",
+    descripcion: "Tallarín salteado al wok con pollo, carne de res, langostino y una alita kaypi.",
     imagen: null,
   },
   {
