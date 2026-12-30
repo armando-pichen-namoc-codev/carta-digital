@@ -114,6 +114,7 @@ export const INFO_LOCAL = {
   nombre: "Jayso'l",
   slogan: "Oriental y Brasas",
   telefonoWhatsApp: "51927976608", // 927 976 608 (reservas y sugerencias)
+  yapeNumero: "927 976 608",
 };
 
 // 2. Las pestañas o botones para filtrar

@@ -13,7 +13,12 @@ import {
   Pencil,
   LoaderCircle,
   Clock3,
+  AlertCircle,
+  Smartphone,
+  Banknote,
+  CreditCard,
 } from "lucide-react";
+import { INFO_LOCAL } from "../data/menuData";
 import { enviarPedidoWhatsApp } from "../Utils/whatsapp";
 import {
   MENSAJE_CERRADO,
@@ -27,7 +32,11 @@ const MODALIDADES = [
   { id: "Delivery", label: "Delivery", icon: Bike },
 ];
 
-const METODOS_PAGO = ["Yape / Plin", "Efectivo", "Tarjeta / POS"];
+const METODOS_PAGO = [
+  { id: "Yape", label: "Yape", icon: Smartphone },
+  { id: "Efectivo", label: "Efectivo", icon: Banknote },
+  { id: "POS / Tarjeta", label: "POS / Tarjeta", icon: CreditCard },
+];
 export default function CartDrawer({
   isOpen,
   inline = false,
@@ -44,7 +53,7 @@ export default function CartDrawer({
   const [tipoEntrega, setTipoEntrega] = useState("Mesa");
   const [numeroMesa, setNumeroMesa] = useState("");
   const [direccion, setDireccion] = useState("");
-  const [metodoPago, setMetodoPago] = useState("Yape / Plin");
+  const [metodoPago, setMetodoPago] = useState("Yape");
   const [montoEfectivo, setMontoEfectivo] = useState("");
   const [ubicacionActual, setUbicacionActual] = useState(null);
   const [obteniendoUbicacion, setObteniendoUbicacion] = useState(false);
@@ -61,7 +70,7 @@ export default function CartDrawer({
       setDireccion("");
       setUbicacionActual(null);
       setTipoEntrega("Mesa");
-      setMetodoPago("Yape / Plin");
+      setMetodoPago("Yape");
       setMontoEfectivo("");
       setErrores({});
       setMensajeError("");
@@ -647,74 +656,81 @@ export default function CartDrawer({
                 )}
 
                 {tipoEntrega === "Delivery" && (
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={obtenerUbicacion}
-                      disabled={obteniendoUbicacion}
-                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-orange-500/50 bg-orange-500/10 px-3 py-2.5 text-xs font-semibold text-orange-400 transition-colors duration-200 ease-out hover:bg-orange-500/20 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
-                    >
-                      {obteniendoUbicacion ? (
-                        <LoaderCircle
-                          aria-hidden="true"
-                          className="h-4 w-4 animate-spin"
-                        />
-                      ) : (
-                        <MapPin aria-hidden="true" className="h-4 w-4" />
-                      )}
-                      <span>
-                        {obteniendoUbicacion
-                          ? "Buscando dirección..."
-                          : ubicacionActual
-                            ? "Actualizar ubicación actual"
-                            : "Usar mi ubicación actual"}
-                      </span>
-                    </button>
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="campo-direccion"
-                        className="block text-[11px] font-semibold text-zinc-300"
+                  <>
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={obtenerUbicacion}
+                        disabled={obteniendoUbicacion}
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-orange-500/50 bg-orange-500/10 px-3 py-2.5 text-xs font-semibold text-orange-400 transition-colors duration-200 ease-out hover:bg-orange-500/20 disabled:cursor-wait disabled:opacity-60 sm:text-sm"
                       >
-                        Dirección de entrega{" "}
-                        <span className="text-red-400">*</span>
-                      </label>
-                      <textarea
-                        id="campo-direccion"
-                        rows={2}
-                        value={direccion}
-                        onChange={(e) => {
-                          setDireccion(e.target.value);
-                          limpiarErrorCampo("direccion");
-                        }}
-                        placeholder="Calle, número y referencia..."
-                        aria-invalid={Boolean(errores.direccion)}
-                        className={`${claseInput(
-                          Boolean(errores.direccion)
-                        )} resize-none`}
-                      />
-                      {errores.direccion && (
-                        <p className="text-[11px] font-medium text-red-400">
-                          {errores.direccion}
-                        </p>
-                      )}
-                      {ubicacionActual && (
-                        <p className="text-[10px] leading-relaxed text-zinc-400">
-                          Ubicación seleccionada:{" "}
-                          {ubicacionActual.latitud.toFixed(6)},{" "}
-                          {ubicacionActual.longitud.toFixed(6)}
+                        {obteniendoUbicacion ? (
+                          <LoaderCircle
+                            aria-hidden="true"
+                            className="h-4 w-4 animate-spin"
+                          />
+                        ) : (
+                          <MapPin aria-hidden="true" className="h-4 w-4" />
+                        )}
+                        <span>
+                          {obteniendoUbicacion
+                            ? "Buscando dirección..."
+                            : ubicacionActual
+                              ? "Actualizar ubicación actual"
+                              : "Usar mi ubicación actual"}
+                        </span>
+                      </button>
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="campo-direccion"
+                          className="block text-[11px] font-semibold text-zinc-300"
+                        >
+                          Dirección de entrega{" "}
+                          <span className="text-red-400">*</span>
+                        </label>
+                        <textarea
+                          id="campo-direccion"
+                          rows={2}
+                          value={direccion}
+                          onChange={(e) => {
+                            setDireccion(e.target.value);
+                            limpiarErrorCampo("direccion");
+                          }}
+                          placeholder="Calle, número y referencia..."
+                          aria-invalid={Boolean(errores.direccion)}
+                          className={`${claseInput(
+                            Boolean(errores.direccion)
+                          )} resize-none`}
+                        />
+                        {errores.direccion && (
+                          <p className="text-[11px] font-medium text-red-400">
+                            {errores.direccion}
+                          </p>
+                        )}
+                        {ubicacionActual && (
+                          <p className="text-[10px] leading-relaxed text-zinc-400">
+                            Ubicación seleccionada:{" "}
+                            {ubicacionActual.latitud.toFixed(6)},{" "}
+                            {ubicacionActual.longitud.toFixed(6)}
+                          </p>
+                        )}
+                      </div>
+
+                      {errorUbicacion && (
+                        <p
+                          role="alert"
+                          className="text-xs leading-relaxed text-red-300"
+                        >
+                          {errorUbicacion}
                         </p>
                       )}
                     </div>
-
-                    {errorUbicacion && (
-                      <p
-                        role="alert"
-                        className="text-xs leading-relaxed text-red-300"
-                      >
-                        {errorUbicacion}
-                      </p>
-                    )}
-                  </div>
+                    <p className="mt-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-200">
+                      <span className="font-bold">🚚 Precio de delivery:</span>{" "}
+                      a tratar directamente con el repartidor al momento de la
+                      entrega.
+                    </p>
+                    </>
                 )}
 
                 {tipoEntrega === "Recojo" && (
@@ -761,31 +777,62 @@ export default function CartDrawer({
                   Método de pago
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {METODOS_PAGO.map((metodo) => (
-                    <button
-                      key={metodo}
-                      type="button"
-                      onClick={() => {
-                        setMetodoPago(metodo);
-                        limpiarErrorCampo("metodoPago");
-                      }}
-                      aria-pressed={metodoPago === metodo}
-                      className={`py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-                        metodoPago === metodo
-                          ? "border-amber-400 bg-amber-400/10 text-amber-400"
-                          : errores.metodoPago
-                            ? "border-red-500 bg-zinc-950 text-zinc-300"
-                            : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
-                      }`}
-                    >
-                      {metodo}
-                    </button>
-                  ))}
+                  {METODOS_PAGO.map((metodo) => {
+                    const Icono = metodo.icon;
+                    const activo = metodoPago === metodo.id;
+                    const colorSeleccionado = {
+                      Yape: "bg-[#742284] border-[#9b30b0] text-white shadow-md",
+                      Efectivo: "bg-emerald-600 border-emerald-400 text-white shadow-md",
+                      "POS / Tarjeta": "bg-blue-600 border-blue-400 text-white shadow-md",
+                    }[metodo.id];
+                    return (
+                      <button
+                        key={metodo.id}
+                        type="button"
+                        onClick={() => {
+                          setMetodoPago(metodo.id);
+                          limpiarErrorCampo("metodoPago");
+                        }}
+                        aria-pressed={activo}
+                        className={`py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                          activo
+                            ? colorSeleccionado
+                            : "bg-zinc-800/80 border-zinc-700 text-zinc-300 hover:border-zinc-600 hover:text-white"
+                        }`}
+                      >
+                        <Icono
+                          className={`h-4 w-4 ${activo ? "text-white" : "text-zinc-400"}`}
+                        />
+                        <span className="text-[10px]">{metodo.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 {errores.metodoPago && (
                   <p className="text-[11px] font-medium text-red-400">
                     {errores.metodoPago}
                   </p>
+                )}
+
+                {metodoPago === "Yape" && (
+                  <div className="mt-3 rounded-xl border border-amber-400/50 bg-amber-500/15 p-3.5 text-zinc-200">
+                    <div className="flex items-center gap-2 mb-1">
+                      <AlertCircle className="h-4 w-4 text-amber-400" />
+                      <span className="font-bold text-xs uppercase tracking-wider text-amber-300">
+                        Pago por Yape
+                      </span>
+                    </div>
+                    <p className="mb-2">
+                      Yapea al número:{" "}
+                      <span className="font-bold text-amber-300 select-all">
+                        {INFO_LOCAL.yapeNumero}
+                      </span>
+                    </p>
+                    <p className="text-[10px] text-amber-200/70 leading-relaxed">
+                      Envía la captura del pago por WhatsApp al confirmar tu
+                      pedido.
+                    </p>
+                  </div>
                 )}
 
                 {metodoPago === "Efectivo" && (
