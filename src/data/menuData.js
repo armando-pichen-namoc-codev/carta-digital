@@ -335,7 +335,7 @@ export const PLATOS = [
     nombre: "Tallarín especial",
     categoria: "Tallarines",
     precio: 15.0,
-    descripcion: "Tallarín salteado al wok con carnes (pollo, carne de res y chancho), langostino y verduras.",
+    descripcion: "Tallarín salteado al wok con carnes (pollo, carne de res y chancho) y verduras.",
     imagen: null,
     carnesOpciones: ["Pollo", "Res", "Chancho"],
     carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
