@@ -752,7 +752,7 @@ export const PLATOS = [
     nombre: "Mostrito de alitas kaypi",
     categoria: "Pollo a la Brasa",
     precio: 14.0,
-    descripcion: "Mostrito con alitas kaypi, arroz chaufa y papas fritas.",
+    descripcion: "Mostrito con 3 alitas kaypi, arroz chaufa y papas fritas.",
     imagen: null,
   },
   {
