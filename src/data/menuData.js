@@ -503,7 +503,7 @@ export const PLATOS = [
     categoria: "Platos a la Carta",
     precio: 13.0,
     descripcion:
-      "Pollo saltado al wok con cebolla, tomate, papas fritas y arroz.",
+      "Pollo salteado al wok con salteado de verduras, cebolla, tomate, papas fritas y arroz.",
     imagen: null,
   },
   {
