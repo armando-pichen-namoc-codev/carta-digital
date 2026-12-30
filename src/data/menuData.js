@@ -185,7 +185,7 @@ export const PLATOS = [
     nombre: "Combinado con carne",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Carne de res al wok con arroz chaufa.",
+    descripcion: "Pollo con verduras y fideos salteados al wok más porción de chaufa.",
     imagen: null,
   },
   {
@@ -193,7 +193,7 @@ export const PLATOS = [
     nombre: "Combinado con chancho",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Chancho al wok con arroz chaufa.",
+    descripcion: "Pollo con verduras y fideos salteados al wok más porción de chaufa.",
     imagen: null,
   },
   {
