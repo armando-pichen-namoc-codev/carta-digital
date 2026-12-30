@@ -177,7 +177,7 @@ export const PLATOS = [
     nombre: "Combinado con pollo",
     categoria: "Combinados",
     precio: 12.0,
-    descripcion: "Pollo salteado al wok con arroz chaufa.",
+    descripcion: "Pollo salteado al wok con salteado de verduras con arroz chaufa.",
     imagen: combinadoConPolloImage,
   },
   {
