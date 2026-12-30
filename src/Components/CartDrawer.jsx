@@ -12,9 +12,14 @@ import {
   MapPin,
   Pencil,
   LoaderCircle,
+  Clock3,
 } from "lucide-react";
 import { enviarPedidoWhatsApp } from "../Utils/whatsapp";
-import { MENSAJE_CERRADO, estaAbierto } from "../Utils/horario";
+import {
+  MENSAJE_CERRADO,
+  estaAbierto,
+  HORARIO_ATENCION_TEXTO,
+} from "../Utils/horario";
 
 const MODALIDADES = [
   { id: "Mesa", label: "En Mesa", icon: Utensils },
@@ -47,6 +52,7 @@ export default function CartDrawer({
   const [errores, setErrores] = useState({});
   const [mensajeError, setMensajeError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [modoReserva, setModoReserva] = useState(false);
   // Reset del formulario cuando el cajón se cierra.
   useEffect(() => {
     if (!isOpen) {
@@ -60,6 +66,7 @@ export default function CartDrawer({
       setErrores({});
       setMensajeError("");
       setErrorUbicacion("");
+      setModoReserva(false);
     }
   }, [isOpen]);
 
@@ -69,9 +76,9 @@ export default function CartDrawer({
   );
   const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
 
-  // Aguadito no genera costo de taper (S/ 1 por cada taper).
+  // Aguadito y bebidas no generan costo de taper (S/ 1 por cada taper).
   const itemsConTaper = carrito.filter(
-    (item) => item.nombre !== "Aguadito" && item.platoId !== 78
+    (item) => item.nombre !== "Aguadito" && item.platoId !== 78 && item.categoria !== "Bebidas"
   );
   const totalItemsConTaper = itemsConTaper.reduce(
     (suma, item) => suma + item.cantidad,
@@ -83,6 +90,11 @@ export default function CartDrawer({
       ? totalItemsConTaper * 1
       : 0;
   const totalConTaper = total + costoTaper;
+
+  // En modo reserva solo se permiten Recojo y Delivery (sin Mesa).
+  const modalidadesDisponibles = modoReserva
+    ? MODALIDADES.filter((mod) => mod.id !== "Mesa")
+    : MODALIDADES;
 
   const limpiarErrorCampo = (campo) => {
     setErrores((prev) => {
@@ -292,14 +304,38 @@ export default function CartDrawer({
     setErrorUbicacion("");
   };
 
+  const construirDatosEntrega = () => ({
+    nombreCliente: nombreCliente.trim(),
+    tipo: tipoEntrega,
+    numeroMesa: tipoEntrega === "Mesa" ? numeroMesa.trim() : "",
+    direccion: tipoEntrega === "Delivery" ? direccion.trim() : "",
+    ubicacion: tipoEntrega === "Delivery" ? ubicacionActual : null,
+    metodoPago,
+    montoEfectivo:
+      metodoPago === "Efectivo" && montoEfectivo.trim() !== ""
+        ? Number(montoEfectivo)
+        : null,
+    cantidadTapers: totalItemsConTaper,
+  });
+
   const handleEnviar = (e) => {
     e.preventDefault();
 
     if (enviando) return;
 
-    if (!pedidosHabilitados || !estaAbierto()) {
+    if (!pedidosHabilitados) {
       setMensajeError(MENSAJE_CERRADO);
       onPedidoBloqueado?.();
+      return;
+    }
+
+    // Fuera de horario: el primer envío activa el modo reserva
+    // (sin modalidad "Mesa" y cambiando Mesa por Recojo).
+    if (!estaAbierto() && !modoReserva) {
+      setModoReserva(true);
+      setTipoEntrega((prev) => (prev === "Mesa" ? "Recojo" : prev));
+      setMensajeError("");
+      setErrores({});
       return;
     }
 
@@ -326,32 +362,28 @@ export default function CartDrawer({
     setMensajeError("");
     setEnviando(true);
 
+    const esReserva = modoReserva;
     const urlPedido = enviarPedidoWhatsApp({
       carrito,
-      datosEntrega: {
-        nombreCliente: nombreCliente.trim(),
-        tipo: tipoEntrega,
-        numeroMesa: tipoEntrega === "Mesa" ? numeroMesa.trim() : "",
-        direccion: tipoEntrega === "Delivery" ? direccion.trim() : "",
-        ubicacion: tipoEntrega === "Delivery" ? ubicacionActual : null,
-        metodoPago,
-        montoEfectivo:
-          metodoPago === "Efectivo" && montoEfectivo.trim() !== ""
-            ? Number(montoEfectivo)
-            : null,
-      },
+      datosEntrega: construirDatosEntrega(),
       total: totalConTaper,
+      esReserva,
     });
     setEnviando(false);
 
     if (!urlPedido) {
-      setMensajeError(MENSAJE_CERRADO);
-      onPedidoBloqueado?.();
+      setMensajeError(
+        esReserva
+          ? "No se pudo enviar la reserva. Intenta de nuevo."
+          : MENSAJE_CERRADO
+      );
+      if (!esReserva) onPedidoBloqueado?.();
       return;
     }
 
     onClose();
     onClearCart();
+    setModoReserva(false);
   };
   const showing = isOpen;
   const panelClass =
@@ -441,8 +473,20 @@ export default function CartDrawer({
             className="flex-1 flex flex-col overflow-hidden"
           >
             <div className="flex-1 overflow-y-auto p-4 pb-24 sm:p-5 sm:pb-24 space-y-5">
+              {modoReserva && (
+                <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-xs leading-relaxed text-amber-200">
+                  <p className="flex items-center gap-2 font-bold">
+                    <Clock3 className="h-4 w-4 shrink-0" />
+                    Modo reserva: el local está cerrado
+                  </p>
+                  <p className="mt-1 text-amber-200/80">
+                    Horario de atención: {HORARIO_ATENCION_TEXTO}. Completa los
+                    datos obligatorios y tu pedido se enviará como reserva.
+                  </p>
+                </div>
+              )}
               <div className="space-y-3">
-                {carrito.map((item) => (
+                    {carrito.map((item) => (
                   <div
                     key={item.cartItemId}
                     className="flex gap-3 rounded-2xl border border-zinc-800 bg-zinc-950/80 p-3"
@@ -471,7 +515,9 @@ export default function CartDrawer({
                                     .join(", ")}
                                 </p>
                               )}
-                              {Array.isArray(item.salsasPorDefecto) && (
+                              {Array.isArray(item.salsasPorDefecto) &&
+                                item.nombre !== "Aguadito" &&
+                                item.nombre !== "Caldo de gallina" && (
                                 <p>
                                   Salsas gratis:{" "}
                                   {item.salsasPorDefecto.length > 0
@@ -544,8 +590,12 @@ export default function CartDrawer({
                   ¿Cómo te lo entregamos?
                 </label>
 
-                <div className="grid grid-cols-3 gap-2">
-                  {MODALIDADES.map((mod) => {
+                <div
+                  className={`grid gap-2 ${
+                    modoReserva ? "grid-cols-2" : "grid-cols-3"
+                  }`}
+                >
+                  {modalidadesDisponibles.map((mod) => {
                     const Icono = mod.icon;
                     const activo = tipoEntrega === mod.id;
                     return (
@@ -822,7 +872,15 @@ export default function CartDrawer({
                 }`}
               >
                 <Send className="w-4 h-4" />
-                <span>{enviando ? "Enviando..." : "Enviar pedido por WhatsApp"}</span>
+                <span>
+                  {enviando
+                    ? modoReserva
+                      ? "Enviando reserva..."
+                      : "Enviando..."
+                    : modoReserva
+                      ? "Hacer reserva por WhatsApp"
+                      : "Enviar pedido por WhatsApp"}
+                </span>
               </button>
             </div>
           </form>

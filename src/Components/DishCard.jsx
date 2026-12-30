@@ -213,12 +213,21 @@ function PersonalizacionPlato({
 }) {
   const esBebida = plato.categoria === "Bebidas";
   const ofreceSalsasPorDefecto =
-    !esBebida && incluyeSalsasPorDefecto(plato);
+    !esBebida &&
+    incluyeSalsasPorDefecto(plato) &&
+    plato.nombre !== "Aguadito" &&
+    plato.nombre !== "Caldo de gallina";
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
   const permiteSabores = saboresDisponibles.length > 0 && maxSabores > 0;
+  const extrasDisponibles = plato.nombre === "Aguadito"
+    ? []
+    : plato.nombre === "Caldo de gallina"
+      ? [{ id: "arroz", nombre: "Porción de arroz", precio: 3.0 }]
+      : EXTRAS;
+
   const [extrasSeleccionados, setExtrasSeleccionados] = useState(() => {
     if (!Array.isArray(itemEnEdicion?.extras)) return [];
-    return EXTRAS.filter((opcion) =>
+    return extrasDisponibles.filter((opcion) =>
       itemEnEdicion.extras.some((extra) => extra.id === opcion.id)
     ).map((opcion) => opcion.id);
   });
@@ -260,7 +269,7 @@ function PersonalizacionPlato({
       : undefined;
   const extrasAplicados = esBebida
     ? []
-    : EXTRAS.filter((opcion) => extrasSeleccionados.includes(opcion.id));
+    : extrasDisponibles.filter((opcion) => extrasSeleccionados.includes(opcion.id));
   const totalExtras = extrasAplicados.reduce(
     (total, extra) => total + extra.precio,
     0
@@ -268,6 +277,24 @@ function PersonalizacionPlato({
   const salsasPorDefecto = SALSAS_POR_DEFECTO.filter((opcion) =>
     salsasPorDefectoIds.includes(opcion.id)
   ).map((opcion) => opcion.nombre);
+  const [salsasIncluidasSeleccionado, setSalsasIncluidasSeleccionado] = useState(() => {
+    if (itemEnEdicion?.salsasIncluidas !== undefined) return itemEnEdicion.salsasIncluidas;
+    return plato.salsasIncluidas ?? true;
+  });
+  const [acompañamientoSeleccionado, setAcompañamientoSeleccionado] = useState(() => {
+    if (itemEnEdicion?.acompañamiento) return itemEnEdicion.acompañamiento;
+    return plato.acompañamientoOpciones?.[0] || plato.acompañamiento || "";
+  });
+  const carnesDisponibles = Array.isArray(plato.carnesOpciones) ? plato.carnesOpciones : [];
+  const permiteSeleccionarCarnes = carnesDisponibles.length > 0;
+  const [carnesSeleccionadas, setCarnesSeleccionadas] = useState(() => {
+    if (Array.isArray(itemEnEdicion?.carnesSeleccionadas) && itemEnEdicion.carnesSeleccionadas.length > 0) {
+      return itemEnEdicion.carnesSeleccionadas;
+    }
+    return Array.isArray(plato.carnesSeleccionadasPorDefecto)
+      ? plato.carnesSeleccionadasPorDefecto
+      : carnesDisponibles;
+  });
   const precioUnitario = precioConVariante + totalExtras;
   const subtotal = precioUnitario * cantidad;
   const saboresCompletos =
@@ -328,6 +355,13 @@ function PersonalizacionPlato({
       varianteId: varianteSeleccionada?.id || null,
       precioUnitario,
       cantidad,
+      salsasIncluidas:
+        plato.categoria === "Alitas Mixtas" ? salsasIncluidasSeleccionado : undefined,
+      acompañamiento:
+        plato.categoria === "Alitas Mixtas" && plato.nombre !== "Alitas kaypi"
+          ? acompañamientoSeleccionado
+          : undefined,
+      carnesSeleccionadas: permiteSeleccionarCarnes ? carnesSeleccionadas : undefined,
     };
 
     if (itemEnEdicion) {
@@ -486,7 +520,7 @@ function PersonalizacionPlato({
                   aria-hidden="true"
                   className="mt-1 flex justify-between text-[10px] text-zinc-400"
                 >
-                  <span>Sin ají</span>
+                  <span>Sin picante</span>
                   <span>Suave</span>
                   <span>Bien picante</span>
                 </div>
@@ -597,7 +631,118 @@ function PersonalizacionPlato({
         </fieldset>
       )}
 
-      <fieldset className="min-w-0" hidden={esBebida}>
+      {plato.categoria === "Alitas Mixtas" && (
+        <fieldset className="min-w-0">
+          <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-amber-400" />
+            Salsas
+          </legend>
+          <p className="mb-3 text-xs leading-relaxed text-zinc-400">
+            ¿Las salsas van incluidas o aparte?
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { id: true, nombre: "Incluidas" },
+              { id: false, nombre: "Aparte" },
+            ].map((opcion) => {
+              const activa = salsasIncluidasSeleccionado === opcion.id;
+              return (
+                <button
+                  key={opcion.id}
+                  type="button"
+                  onClick={() => setSalsasIncluidasSeleccionado(opcion.id)}
+                  aria-pressed={activa}
+                  className={`flex cursor-pointer items-center justify-center rounded-full border px-3 py-2 text-xs font-semibold transition-colors duration-200 ease-out ${
+                    activa
+                      ? "border-amber-400 bg-amber-400/10 text-white"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {opcion.nombre}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {plato.categoria === "Alitas Mixtas" && plato.nombre !== "Alitas kaypi" && plato.acompañamientoOpciones && (
+        <fieldset className="min-w-0">
+          <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-amber-400" />
+            Acompañamiento
+          </legend>
+          <p className="mb-3 text-xs leading-relaxed text-zinc-400">
+            Elige tu acompañamiento
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {plato.acompañamientoOpciones.map((opcion) => {
+              const activa = acompañamientoSeleccionado === opcion;
+              return (
+                <button
+                  key={opcion}
+                  type="button"
+                  onClick={() => setAcompañamientoSeleccionado(opcion)}
+                  aria-pressed={activa}
+                  className={`flex cursor-pointer items-center justify-center rounded-full border px-2 py-1 text-[10px] font-semibold transition-colors duration-200 ease-out ${
+                    activa
+                      ? "border-amber-400 bg-amber-400/10 text-white"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {opcion}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      {permiteSeleccionarCarnes && (
+        <fieldset className="min-w-0">
+          <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-amber-400" />
+            Carnes
+          </legend>
+          <p className="mb-3 text-xs leading-relaxed text-zinc-400">
+            Selecciona las carnes que quieres incluir
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {carnesDisponibles.map((carne) => {
+              const activa = carnesSeleccionadas.includes(carne);
+              return (
+                <button
+                  key={carne}
+                  type="button"
+                  onClick={() => {
+                    if (activa) {
+                      setCarnesSeleccionadas(carnesSeleccionadas.filter((c) => c !== carne));
+                    } else {
+                      setCarnesSeleccionadas([...carnesSeleccionadas, carne]);
+                    }
+                  }}
+                  aria-pressed={activa}
+                  className={`flex cursor-pointer items-center justify-center rounded-full border px-3 py-2 text-xs font-semibold transition-colors duration-200 ease-out ${
+                    activa
+                      ? "border-amber-500 bg-amber-500/20 text-white shadow-lg shadow-amber-500/25"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {activa && (
+                    <Check
+                      aria-hidden="true"
+                      className="mr-1 h-3 w-3"
+                    />
+                  )}
+                  {carne}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
+      <fieldset className="min-w-0" hidden={esBebida || extrasDisponibles.length === 0}>
         <legend className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
           <Sparkles
             aria-hidden="true"
@@ -606,7 +751,7 @@ function PersonalizacionPlato({
           Extras
         </legend>
         <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
-          {EXTRAS.map((opcion) => {
+          {extrasDisponibles.map((opcion) => {
             const seleccionado = extrasSeleccionados.includes(opcion.id);
             return (
               <button
@@ -888,7 +1033,9 @@ export default function DishCard({
             <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
               {plato.descripcion}
             </p>
-            {incluyeSalsasPorDefecto(plato) && (
+            {incluyeSalsasPorDefecto(plato) &&
+              plato.nombre !== "Aguadito" &&
+              plato.nombre !== "Caldo de gallina" && (
               <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
                 <span className="font-semibold text-zinc-300">
                   Salsas gratis:
@@ -984,7 +1131,9 @@ export default function DishCard({
                   maxSabores={maxSabores}
                 />
               )}
-              {incluyeSalsasPorDefecto(plato) && (
+              {incluyeSalsasPorDefecto(plato) &&
+                plato.nombre !== "Aguadito" &&
+                plato.nombre !== "Caldo de gallina" && (
                 <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-400">
                   <span className="font-semibold text-zinc-300">
                     Salsas gratis:
@@ -1029,7 +1178,37 @@ export default function DishCard({
 
 
       {esBebida && (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 space-y-3">
+          {variantesPlato.length > 0 && (
+            <div
+              role="group"
+              aria-label={`${plato.etiquetaVariantes || "Tamaño de"} ${plato.nombre}`}
+              className="grid gap-2"
+              style={{
+                gridTemplateColumns: `repeat(${variantesPlato.length}, minmax(0, 1fr))`,
+              }}
+            >
+              {variantesPlato.map((variante) => {
+                const activa = variante.id === varianteSeleccionada?.id;
+                return (
+                  <button
+                    key={variante.id}
+                    type="button"
+                    onClick={() => setVarianteId(variante.id)}
+                    aria-pressed={activa}
+                    className={`flex min-w-0 cursor-pointer items-center justify-center rounded-full border px-2 py-2 transition-colors duration-200 ${
+                      activa
+                        ? "border-amber-400 bg-amber-400/15 text-amber-300"
+                        : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-400/50 hover:bg-zinc-900 hover:text-white"
+                    }`}
+                  >
+                    <TextoAjustadoPill texto={variante.nombre} />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="flex items-center gap-3">
           <div className="flex shrink-0 items-center rounded-xl border border-zinc-800 bg-zinc-950 p-1">
             <button
               type="button"
@@ -1067,6 +1246,7 @@ export default function DishCard({
               S/ {(precioActual * cantidadBebida).toFixed(2)}
             </span>
           </button>
+          </div>
         </div>
       )}
 

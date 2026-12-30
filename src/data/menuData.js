@@ -134,7 +134,7 @@ export const CATEGORIAS = [
 ];
 
 // 3. Opciones extra que el cliente puede elegir en el modal
-export const NIVELES_PICANTE = ["Sin ají", "Picante suave", "Bien picante"];
+export const NIVELES_PICANTE = ["Picante suave", "Picante medio", "Bien picante"];
 
 export const EXTRAS = [
   { id: "alitas", nombre: "2 alitas kaypi", precio: 3.0 },
@@ -211,6 +211,8 @@ export const PLATOS = [
     precio: 15.0,
     descripcion: "Mezcla de carnes (pollo, carne de res y chancho) al wok con arroz chaufa.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 6,
@@ -219,6 +221,8 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Combinado oriental con arroz chaufa, carnes (pollo, carne de res y chancho) y langostino.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 7,
@@ -227,6 +231,8 @@ export const PLATOS = [
     precio: 18.0,
     descripcion: "Combinado oriental con arroz chaufa, carnes (pollo, carne de res y chancho) y langostino, acompañado de dos alitas de pollo.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
 
   // ── CHAUFAS ─────────────────────────────────────────────────
@@ -269,6 +275,8 @@ export const PLATOS = [
     precio: 15.0,
     descripcion: "Arroz salteado al wok con carnes (pollo, carne de res y chancho), langostino y cebolla china.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 13,
@@ -277,6 +285,8 @@ export const PLATOS = [
     precio: 14.0,
     descripcion: "Arroz salteado al wok con carnes (pollo, carne de res y chancho) y cebolla china.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 14,
@@ -327,6 +337,8 @@ export const PLATOS = [
     precio: 15.0,
     descripcion: "Tallarín salteado al wok con carnes (pollo, carne de res y chancho), langostino y verduras.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 20,
@@ -401,6 +413,8 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Arroz chaufa al wok con carnes (pollo, carne de res y chancho), langostino y huevo.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 72,
@@ -443,6 +457,8 @@ export const PLATOS = [
     precio: 12.0,
     descripcion: "Sopa wantán con carnes (pollo, carne de res y chancho) y verduras.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 33,
@@ -451,6 +467,8 @@ export const PLATOS = [
     precio: 15.0,
     descripcion: "Sopa wantán especial con carnes (pollo, carne de res y chancho), langostino y porción surtida.",
     imagen: null,
+    carnesOpciones: ["Pollo", "Res", "Chancho"],
+    carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
   },
   {
     id: 77,
@@ -544,9 +562,15 @@ export const PLATOS = [
     id: 42,
     nombre: "Alitas kaypi",
     categoria: "Alitas Mixtas",
-    precio: 15.0,
+    precio: 12.0,
     descripcion: "Alitas de pollo en salsa kaypi de la casa.",
     imagen: alitasKaypiImage,
+    salsasIncluidas: true,
+    etiquetaVariantes: "Porción de",
+    variantes: [
+      { id: "media-docena", nombre: "Media docena", precio: 12.0, porDefecto: true },
+      { id: "docena", nombre: "Una docena", precio: 22.0 },
+    ],
   },
   {
     id: 43,
@@ -555,6 +579,9 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Alitas glaseadas en salsa de tamarindo.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 44,
@@ -564,6 +591,9 @@ export const PLATOS = [
     descripcion: "Alitas de pollo en salsa picante.",
     imagen: null,
     picante: true,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 45,
@@ -572,6 +602,9 @@ export const PLATOS = [
     precio: 17.0,
     descripcion: "Alitas de pollo salteadas con ajo.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 46,
@@ -580,6 +613,9 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Alitas de pollo con verduras salteadas.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 47,
@@ -588,6 +624,9 @@ export const PLATOS = [
     precio: 18.0,
     descripcion: "Alitas de pollo con verduras mixtas.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 48,
@@ -596,6 +635,9 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Alitas de pollo bañadas en salsa acevichada.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 49,
@@ -607,6 +649,9 @@ export const PLATOS = [
     imagen: null,
     sabores: SABORES_ALITAS_DOS_SABORES,
     picante: true,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 50,
@@ -615,6 +660,9 @@ export const PLATOS = [
     precio: 16.0,
     descripcion: "Alitas de pollo con toque cítrico de limón y kaypi.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 51,
@@ -623,6 +671,9 @@ export const PLATOS = [
     precio: 20.0,
     descripcion: "Alitas de pollo en la salsa especial de la casa.",
     imagen: null,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
   {
     id: 79,
@@ -640,6 +691,9 @@ export const PLATOS = [
     ],
     picante: true,
     maxSabores: 3,
+    salsasIncluidas: true,
+    acompañamiento: "Arroz chaufa",
+    acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
 
   // ── POLLO A LA BRASA ────────────────────────────────────────
@@ -752,22 +806,6 @@ export const PLATOS = [
     descripcion: "Wantanes crocantes bañados en salsa agridulce de la casa.",
     imagen: null,
   },
-  {
-    id: 64,
-    nombre: "Una docena de wantan frito",
-    categoria: "Platos Dulces",
-    precio: 6.0,
-    descripcion: "Doce wantanes fritos crujientes con salsa agridulce.",
-    imagen: null,
-  },
-  {
-    id: 65,
-    nombre: "Media docena de wantan frito",
-    categoria: "Platos Dulces",
-    precio: 3.0,
-    descripcion: "Seis wantanes fritos crujientes con salsa agridulce.",
-    imagen: null,
-  },
 
   // ── ENTRADAS ────────────────────────────────────────────────
   {
@@ -795,8 +833,8 @@ export const PLATOS = [
     imagen: imagenBebida("inca-kola"),
     etiquetaVariantes: "Envase de",
     variantes: [
-      { id: "personal", nombre: "Personal", precio: 4.0, porDefecto: true },
-      { id: "litro-medio", nombre: "litro y medio", precio: 8.0 },
+      { id: "vaso", nombre: "Personal", precio: 4.0, porDefecto: true },
+      { id: "litro", nombre: "1 litro", precio: 8.0 },
     ],
   },
   {
@@ -809,8 +847,8 @@ export const PLATOS = [
     imagen: imagenBebida("coca-cola"),
     etiquetaVariantes: "Envase de",
     variantes: [
-      { id: "personal", nombre: "Personal", precio: 4.0, porDefecto: true },
-      { id: "litro-medio", nombre: "litro y medio", precio: 8.0 },
+      { id: "vaso", nombre: "Personal", precio: 4.0, porDefecto: true },
+      { id: "litro", nombre: "1 litro", precio: 8.0 },
     ],
   },
   {
@@ -823,9 +861,9 @@ export const PLATOS = [
     imagen: imagenBebida("cebada"),
     etiquetaVariantes: "Jarra de",
     variantes: [
+      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
       { id: "jarra", nombre: "1 litro", precio: 7.0 },
       { id: "medio", nombre: "medio litro", precio: 3.0 },
-      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
     ],
   },
   {
@@ -838,9 +876,9 @@ export const PLATOS = [
     imagen: imagenBebida("chicha-morada"),
     etiquetaVariantes: "Jarra de",
     variantes: [
+       { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
       { id: "jarra", nombre: "1 litro", precio: 8.0 },
       { id: "medio", nombre: "medio litro", precio: 4.0 },
-      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
     ],
   },
   {
@@ -880,9 +918,9 @@ export const PLATOS = [
     imagen: imagenBebida("jugo-de-maracuya"),
     etiquetaVariantes: "Jarra de",
     variantes: [
+       { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
       { id: "jarra", nombre: "1 litro", precio: 8.0 },
       { id: "medio", nombre: "medio litro", precio: 4.0 },
-      { id: "vaso", nombre: "Vaso", precio: 2.0, porDefecto: true },
     ],
   },
 ];

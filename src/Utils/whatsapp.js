@@ -1,5 +1,8 @@
 import { PLATOS } from "../data/menuData";
-import { estaAbierto } from "./horario";
+import {
+  estaAbierto,
+  permitirWhatsAppCerrado,
+} from "./horario";
 import { esUrlWhatsApp } from "./proteccionPedidos";
 
 const TELEFONO_WHATSAPP = "51927976608";
@@ -11,7 +14,7 @@ function formatearCoordenadas(ubicacion) {
   return { latitud, longitud };
 }
 
-export function construirMensajePedido({ carrito, datosEntrega, total }) {
+export function construirMensajePedido({ carrito, datosEntrega, total, esReserva = false }) {
   const listaPlatos = carrito
     .map((item) => {
       const esBebida = item.categoria === "Bebidas";
@@ -40,7 +43,10 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
           ? `\n   🌶️ Picante: ${item.picante}`
           : "";
       const detalleSalsas =
-        !esBebida && Array.isArray(item.salsasPorDefecto)
+        !esBebida &&
+        Array.isArray(item.salsasPorDefecto) &&
+        item.nombre !== "Aguadito" &&
+        item.nombre !== "Caldo de gallina"
           ? `\n   🥫 Cremas/Ajíes: ${
               item.salsasPorDefecto.length > 0
                 ? item.salsasPorDefecto.join(", ")
@@ -49,11 +55,30 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
           : "";
       // En platos con variantes (p.ej. Wantan frito: Media docena / Docena)
       // se envía la opción elegida en las pills.
-      const detalleVariante =
-        item.variante ? `\n   📏 Porción: ${item.variante}` : "";
+      // En bebidas se muestra como "Tamaño" (p.ej. Chicha morada: 1 litro).
+      const detalleVariante = item.variante
+        ? `\n   ${esBebida ? "🥤 Tamaño" : "📏 Porción"}: ${item.variante}`
+        : "";
+      // Para Alitas Mixtas se indica si las salsas están incluidas o aparte (valor elegido en el modal).
+      const detalleSalsasEstado =
+        item.categoria === "Alitas Mixtas" && item.salsasIncluidas !== undefined
+          ? `\n   🥢 Salsas: ${item.salsasIncluidas ? "Incluidas" : "Aparte"}`
+          : "";
+      // Para Alitas Mixtas (excepto Alitas kaypi) se muestra el acompañamiento elegido.
+      const detalleAcompañamiento =
+        item.categoria === "Alitas Mixtas" &&
+        item.nombre !== "Alitas kaypi" &&
+        item.acompañamiento
+          ? `\n   🍚 Acompañamiento: ${item.acompañamiento}`
+          : "";
+      // Para platos con selección de carnes se muestra cuáles se eligieron.
+      const detalleCarnes =
+        Array.isArray(item.carnesSeleccionadas) && item.carnesSeleccionadas.length > 0
+          ? `\n   🥩 Carnes: ${item.carnesSeleccionadas.join(", ")}`
+          : "";
       const detalleOpciones = esBebida
         ? detalleVariante
-        : `${detalleSabores}${detallePicante}${detalleVariante}${detalleExtras}${detalleSalsas}`;
+        : `${detalleSabores}${detallePicante}${detalleVariante}${detalleExtras}${detalleSalsas}${detalleSalsasEstado}${detalleAcompañamiento}${detalleCarnes}`;
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);
@@ -64,6 +89,7 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
 
   const bloqueEntrega = [];
   const tipo = datosEntrega?.tipo;
+  const cantidadTapers = Number(datosEntrega?.cantidadTapers || 0);
 
   if (tipo === "Mesa") {
     bloqueEntrega.push("🪑 *Modalidad:* En Mesa");
@@ -79,6 +105,10 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
       `📍 *Dirección:* ${direccion || "Ubicación seleccionada en el mapa"}`
     );
 
+    if (cantidadTapers > 0) {
+      bloqueEntrega.push(`📦 *Tapers:* ${cantidadTapers}`);
+    }
+
     const coordenadas = formatearCoordenadas(datosEntrega.ubicacion);
     if (coordenadas) {
       const { latitud, longitud } = coordenadas;
@@ -88,6 +118,13 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
     }
   } else {
     bloqueEntrega.push("🛍️ *Modalidad:* Para Recoger en local");
+    if (cantidadTapers > 0) {
+      bloqueEntrega.push(`📦 *Tapers:* ${cantidadTapers}`);
+    }
+  }
+
+  if (esReserva) {
+    bloqueEntrega.push("📋 *Tipo:* Reserva (fuera de horario)");
   }
 
   let lineaPago = `💳 *Método de pago:* ${
@@ -118,22 +155,30 @@ export function construirMensajePedido({ carrito, datosEntrega, total }) {
     .join("\n");
 }
 
-export function abrirEnWhatsApp(url) {
-  if (esUrlWhatsApp(url) && !estaAbierto()) return false;
+export function abrirEnWhatsApp(url, forzar = false) {
+  if (!forzar && esUrlWhatsApp(url) && !estaAbierto()) return false;
   window.open(url, "_blank", "noopener,noreferrer");
   return true;
 }
 
-export function enviarPedidoWhatsApp({ carrito, datosEntrega, total }) {
+export function enviarPedidoWhatsApp({ carrito, datosEntrega, total, esReserva = false }) {
   // Se verifica el horario justo antes de abrir WhatsApp, sin confiar en el estado de la UI.
-  if (!estaAbierto()) return null;
+  // Las reservas se permiten incluso si el local está cerrado.
+  if (!esReserva && !estaAbierto()) return null;
   if (!Array.isArray(carrito) || carrito.length === 0) return null;
 
-  const mensaje = construirMensajePedido({ carrito, datosEntrega, total });
-  const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(
-    mensaje
-  )}`;
+  // Permitir abrir WhatsApp aunque esté cerrado solo mientras se envía la reserva.
+  if (esReserva) permitirWhatsAppCerrado(true);
 
-  if (!abrirEnWhatsApp(url)) return null;
-  return url;
+  try {
+    const mensaje = construirMensajePedido({ carrito, datosEntrega, total, esReserva });
+    const url = `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(
+      mensaje
+    )}`;
+
+    if (!abrirEnWhatsApp(url, esReserva)) return null;
+    return url;
+  } finally {
+    if (esReserva) permitirWhatsAppCerrado(false);
+  }
 }

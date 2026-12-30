@@ -176,15 +176,13 @@ export default function App() {
   };
 
   const cerrarAvisoCierre = () => setAvisoCierreVisible(false);
-  // Solo se muestra el aviso de cerrado después de confirmar la hora con el servidor.
-  const mostrarAvisoCierre = horaSincronizada && !abierto && avisoCierreVisible;
+  // Solo se muestra el aviso de cerrado de pantalla completa si el carrito no está abierto.
+  // Si el carrito está abierto (con o sin items), el carrito mismo gestiona la reserva.
+  const mostrarAvisoCierre = horaSincronizada && !abierto && avisoCierreVisible && !carritoAbierto && carrito.length === 0;
 
   const agregarAlCarrito = (nuevoItem) => {
-    if (!estaAbierto()) {
-      notificarPedidoBloqueado();
-      return false;
-    }
-
+    // Se permite agregar platos aunque el local esté cerrado para poder
+    // armar el pedido y enviarlo como reserva desde el carrito.
     setCarrito((prev) => {
       const existe = prev.find((item) => item.cartItemId === nuevoItem.cartItemId);
 
@@ -203,11 +201,6 @@ export default function App() {
   };
 
   const actualizarCantidad = (cartItemId, cambio) => {
-    if (!estaAbierto()) {
-      notificarPedidoBloqueado();
-      return;
-    }
-
     setCarrito((prev) =>
       prev
         .map((item) =>
@@ -230,10 +223,6 @@ export default function App() {
   };
 
   const editarItemCarrito = (item) => {
-    if (!estaAbierto()) {
-      notificarPedidoBloqueado();
-      return;
-    }
     setFiltrosAntesDeEditar({ busqueda, categoriaActiva });
     setItemEnEdicion(item);
     setCarritoAbierto(false);
@@ -248,11 +237,6 @@ export default function App() {
   };
 
   const guardarEdicionCarrito = (cartItemId, itemActualizado) => {
-    if (!estaAbierto()) {
-      notificarPedidoBloqueado();
-      return;
-    }
-
     setCarrito((prev) => {
       const indiceOriginal = prev.findIndex(
         (item) => item.cartItemId === cartItemId
@@ -407,7 +391,7 @@ export default function App() {
                 </span>{" "}
                 <span className="text-red-600">&amp;</span>{" "}
                 <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
-                  Pollo a la Brasa
+                  Brasas
                 </span>
               </h2>
               <p className="mt-1 max-w-md text-[10px] leading-relaxed text-zinc-400 sm:text-xs">
@@ -502,7 +486,7 @@ export default function App() {
                             : null
                         }
                         enListado={true}
-                        pedidosHabilitados={abierto}
+                        pedidosHabilitados={true}
                         onPedidoBloqueado={notificarPedidoBloqueado}
                         onToggle={() => {
                           if (platoExpandidoId === plato.id) {
@@ -574,7 +558,7 @@ export default function App() {
                                   ? itemEnEdicion
                                   : null
                               }
-                              pedidosHabilitados={abierto}
+                              pedidosHabilitados={true}
                               onPedidoBloqueado={notificarPedidoBloqueado}
                               onToggle={() => {
                                 if (platoExpandidoId === plato.id) {
@@ -617,8 +601,8 @@ export default function App() {
 
         <CartDrawer
           inline
-          isOpen={carritoAbierto && abierto}
-          pedidosHabilitados={abierto}
+          isOpen={carritoAbierto}
+          pedidosHabilitados={true}
           onPedidoBloqueado={notificarPedidoBloqueado}
           onClose={() => setCarritoAbierto(false)}
           carrito={carrito}
@@ -652,10 +636,6 @@ export default function App() {
             totalItems={totalItems}
             subtotal={subtotal}
             onOpenCart={() => {
-              if (!estaAbierto()) {
-                notificarPedidoBloqueado();
-                return;
-              }
               setCarritoAbierto(true);
             }}
           />
