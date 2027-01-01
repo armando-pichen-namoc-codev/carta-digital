@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { SearchX } from "lucide-react";
+import { CheckCircle2, SearchX } from "lucide-react";
 import { PLATOS, CATEGORIAS, IMAGENES_CATEGORIA } from "./data/menuData";
 import Header from "./Components/Header";
 import DishSearch from "./Components/DishSearch";
@@ -66,7 +66,7 @@ export default function App() {
   const [platoExpandidoId, setPlatoExpandidoId] = useState(null);
   const [carrito, setCarrito] = useState([]);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
-  const [mensajeCarrito, setMensajeCarrito] = useState("");
+  const [notificacion, setNotificacion] = useState(null);
   const [itemEnEdicion, setItemEnEdicion] = useState(null);
   const [filtrosAntesDeEditar, setFiltrosAntesDeEditar] = useState(null);
   // Empieza asumiendo abierto para no bloquear la UI antes de sincronizar
@@ -91,6 +91,7 @@ export default function App() {
           plato.descripcion,
           plato.categoria,
           plato.etiqueta || "",
+          plato.destacado || "",
         ].join(" "),
         terminosBusqueda
       )
@@ -180,6 +181,16 @@ export default function App() {
   // Si el carrito está abierto (con o sin items), el carrito mismo gestiona la reserva.
   const mostrarAvisoCierre = horaSincronizada && !abierto && avisoCierreVisible && !carritoAbierto && carrito.length === 0;
 
+  const mostrarNotificacion = (item, titulo) => {
+    setNotificacion((previa) => ({
+      id: (previa?.id || 0) + 1,
+      titulo,
+      detalle: `${item.cantidad} × ${item.nombre}${
+        item.variante ? ` (${item.variante})` : ""
+      }`,
+    }));
+  };
+
   const agregarAlCarrito = (nuevoItem) => {
     // Se permite agregar platos aunque el local esté cerrado para poder
     // armar el pedido y enviarlo como reserva desde el carrito.
@@ -264,6 +275,11 @@ export default function App() {
     });
   };
 
+  const notificarEdicionCarrito = (cartItemId, itemActualizado) => {
+    guardarEdicionCarrito(cartItemId, itemActualizado);
+    mostrarNotificacion(itemActualizado, "Cambios guardados");
+  };
+
   const quitarItemCarrito = (cartItemId) => {
     setCarrito((prev) =>
       prev.filter((item) => item.cartItemId !== cartItemId)
@@ -279,10 +295,10 @@ export default function App() {
 
   // El toast visible se oculta solo tras unos segundos.
   useEffect(() => {
-    if (!mensajeCarrito) return;
-    const timer = setTimeout(() => setMensajeCarrito(""), 2500);
+    if (!notificacion) return;
+    const timer = setTimeout(() => setNotificacion(null), 2500);
     return () => clearTimeout(timer);
-  }, [mensajeCarrito]);
+  }, [notificacion]);
 
   // Revisa periódicamente el horario y lo sincroniza con la hora del servidor.
   useEffect(() => {
@@ -355,51 +371,6 @@ export default function App() {
 
       <div className="mx-auto grid max-w-7xl gap-4 px-3 pt-3 sm:pt-4 sm:px-6 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <main className="min-w-0">
-          <section className="relative mb-4 h-36 w-full select-none overflow-hidden rounded-2xl border border-white/10 sm:h-44 lg:h-48">
-            <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-2 py-2 opacity-45">
-              <div className="animate-marquee-left flex w-max gap-2 pr-2 marquee-fade">
-                {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
-                  <img
-                    key={`hero-fila-superior-${indice}`}
-                    src={imagen}
-                    alt=""
-                    loading="lazy"
-                    className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
-                  />
-                ))}
-              </div>
-              <div className="animate-marquee-right flex w-max gap-2 pr-2 marquee-fade">
-                {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
-                  <img
-                    key={`hero-fila-inferior-${indice}`}
-                    src={imagen}
-                    alt=""
-                    loading="lazy"
-                    className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/50" />
-            <div className="relative z-10 flex h-full max-w-xl flex-col justify-center px-5 sm:px-8">
-              <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.28em] text-white/70">
-                ¡EN JAYSOL SÍ SABEMOS!
-              </p>
-              <h2 className="font-serif text-xl leading-tight sm:text-2xl lg:text-3xl">
-                <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
-                  Chifa
-                </span>{" "}
-                <span className="text-red-600">&amp;</span>{" "}
-                <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
-                  Brasas
-                </span>
-              </h2>
-              <p className="mt-1 max-w-md text-[10px] leading-relaxed text-zinc-400 sm:text-xs">
-                Chaufa ahumadito, alitas bravazas y pollo a la brasa al punto.
-              </p>
-            </div>
-          </section>
-
           <DishSearch
             busqueda={busqueda}
             setBusqueda={actualizarBusqueda}
@@ -412,6 +383,53 @@ export default function App() {
               setBusqueda(texto);
             }}
           />
+
+          {!hayBusqueda && (
+            <section className="relative mb-5 h-36 w-full select-none overflow-hidden rounded-2xl border border-white/10 sm:h-44 lg:h-48">
+              <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-2 py-2 opacity-45">
+                <div className="animate-marquee-left flex w-max gap-2 pr-2 marquee-fade">
+                  {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
+                    <img
+                      key={`hero-fila-superior-${indice}`}
+                      src={imagen}
+                      alt=""
+                      loading="lazy"
+                      className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
+                    />
+                  ))}
+                </div>
+                <div className="animate-marquee-right flex w-max gap-2 pr-2 marquee-fade">
+                  {IMAGENES_HERO_CARRUSEL.map((imagen, indice) => (
+                    <img
+                      key={`hero-fila-inferior-${indice}`}
+                      src={imagen}
+                      alt=""
+                      loading="lazy"
+                      className="w-28 h-16 sm:w-36 sm:h-22 object-cover rounded-xl shrink-0"
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/50" />
+              <div className="relative z-10 flex h-full max-w-xl flex-col justify-center px-5 sm:px-8">
+                <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.28em] text-white/70">
+                  ¡EN JAYSOL SÍ SABEMOS!
+                </p>
+                <h2 className="font-serif text-xl leading-tight sm:text-2xl lg:text-3xl">
+                  <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+                    Chifa
+                  </span>{" "}
+                  <span className="text-red-600">&amp;</span>{" "}
+                  <span className="bg-gradient-to-r from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+                    Brasas
+                  </span>
+                </h2>
+                <p className="mt-1 max-w-md text-[10px] leading-relaxed text-zinc-400 sm:text-xs">
+                  Chaufa ahumadito, alitas bravazas y pollo a la brasa al punto.
+                </p>
+              </div>
+            </section>
+          )}
 
           <div id="carta" className="mb-3 scroll-mt-4 flex items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-zinc-200 sm:text-base lg:text-lg">
@@ -431,10 +449,19 @@ export default function App() {
           </div>
 
           {platosFiltrados.length === 0 ? (
-            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 px-4 py-12 text-center sm:py-16">
-              <SearchX className="mx-auto mb-2 h-9 w-9 text-zinc-600" />
-              <p className="font-semibold text-zinc-400 text-sm sm:text-base">
-                No encontramos platos con "{busqueda}"
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900/80 px-4 py-12 text-center sm:py-16">
+              <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-500">
+                <SearchX aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <p className="text-sm font-semibold text-zinc-200 sm:text-base">
+                {hayBusqueda
+                  ? `No encontramos platos para “${busqueda.trim()}”`
+                  : "No hay platos disponibles en esta categoría"}
+              </p>
+              <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                {hayBusqueda
+                  ? "Prueba con otro nombre o ingrediente, o vuelve a ver toda la carta."
+                  : "Prueba eligiendo otra categoría."}
               </p>
               <button
                 type="button"
@@ -442,34 +469,53 @@ export default function App() {
                   setBusqueda("");
                   setCategoriaActiva("Todos");
                 }}
-                className="mt-2.5 cursor-pointer text-xs font-bold text-red-500 underline hover:text-red-400 sm:text-sm"
+                className="mt-3 cursor-pointer rounded-full border border-red-500/40 bg-red-600/15 px-4 py-2 text-xs font-bold text-red-300 transition hover:bg-red-600/25 active:scale-95 sm:text-sm"
               >
                 Ver toda la carta
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:gap-8">
+            <div
+              className={
+                hayBusqueda
+                  ? "grid grid-cols-1 gap-5 rounded-3xl border border-zinc-800/70 bg-zinc-950/50 p-3 sm:p-4"
+                  : "grid grid-cols-1 gap-5 sm:gap-6 lg:gap-8"
+              }
+            >
               {/* Comidas agrupadas por categoría con imagen de portada */}
               {platosComidaAgrupados.map(({ categoria, platos: platosCategoria }) => (
                 <section key={categoria} className="group min-w-0">
-                  <div className="relative mb-2 aspect-[16/7] overflow-hidden rounded-[1.4rem] border border-zinc-800 bg-zinc-900 sm:aspect-[21/6]">
-                    <img
-                      src={IMAGENES_CATEGORIA[categoria]}
-                      alt={categoria}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                    <div className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4">
-                      <h2 className="font-serif text-lg font-bold text-white sm:text-xl lg:text-2xl">
+                  {hayBusqueda ? (
+                    <div className="mb-2 flex items-center gap-2">
+                      <h3 className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
                         {categoria}
-                      </h2>
-                      <span className="shrink-0 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[9px] font-semibold text-zinc-200 backdrop-blur-sm sm:text-[10px]">
+                      </h3>
+                      <span className="h-px flex-1 bg-zinc-800" />
+                      <span className="text-[10px] tabular-nums text-zinc-500">
                         {platosCategoria.length}{" "}
                         {platosCategoria.length === 1 ? "plato" : "platos"}
                       </span>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="relative mb-2 aspect-[16/7] overflow-hidden rounded-[1.4rem] border border-zinc-800 bg-zinc-900 sm:aspect-[21/6]">
+                      <img
+                        src={IMAGENES_CATEGORIA[categoria]}
+                        alt={categoria}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4">
+                        <h2 className="font-serif text-lg font-bold text-white sm:text-xl lg:text-2xl">
+                          {categoria}
+                        </h2>
+                        <span className="shrink-0 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[9px] font-semibold text-zinc-200 backdrop-blur-sm sm:text-[10px]">
+                          {platosCategoria.length}{" "}
+                          {platosCategoria.length === 1 ? "plato" : "platos"}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-2 sm:gap-2.5">
                     {platosCategoria.map((plato) => (
                       <DishCard
@@ -505,15 +551,9 @@ export default function App() {
                         }}
                         onAddToCart={(item) => {
                           if (!agregarAlCarrito(item)) return;
-                          setMensajeCarrito(
-                            `Se agregó ${item.cantidad} ${
-                              item.cantidad === 1 ? "unidad" : "unidades"
-                            } de ${item.nombre}${
-                              item.variante ? ` (${item.variante})` : ""
-                            } al pedido.`
-                          );
+                          mostrarNotificacion(item, "Agregado al pedido");
                         }}
-                        onUpdateCartItem={guardarEdicionCarrito}
+                        onUpdateCartItem={notificarEdicionCarrito}
                       />
                     ))}
                   </div>
@@ -524,8 +564,23 @@ export default function App() {
               {platosBebida.length > 0 && (
                 <section className="min-w-0">
                   {categoriaActiva !== "Bebidas" && (
-                    <h2 className="mb-2.5 text-sm font-bold text-zinc-200 sm:text-base lg:text-lg">
+                    <h2
+                      className={
+                        hayBusqueda
+                          ? "mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-400"
+                          : "mb-2.5 text-sm font-bold text-zinc-200 sm:text-base lg:text-lg"
+                      }
+                    >
                       Bebidas
+                      {hayBusqueda && (
+                        <>
+                          <span className="h-px flex-1 bg-zinc-800" />
+                          <span className="text-[10px] font-medium normal-case tracking-normal tabular-nums text-zinc-500">
+                            {platosBebida.length}{" "}
+                            {platosBebida.length === 1 ? "plato" : "platos"}
+                          </span>
+                        </>
+                      )}
                     </h2>
                   )}
                   <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -577,15 +632,9 @@ export default function App() {
                               }}
                               onAddToCart={(item) => {
                                 if (!agregarAlCarrito(item)) return;
-                                setMensajeCarrito(
-                                  `Se agregó ${item.cantidad} ${
-                                    item.cantidad === 1 ? "unidad" : "unidades"
-                                  } de ${item.nombre}${
-                                    item.variante ? ` (${item.variante})` : ""
-                                  } al pedido.`
-                                );
+                                mostrarNotificacion(item, "Agregado al pedido");
                               }}
-                              onUpdateCartItem={guardarEdicionCarrito}
+                              onUpdateCartItem={notificarEdicionCarrito}
                             />
                             </div>
                           ))}
@@ -617,16 +666,32 @@ export default function App() {
       </div>
 
       <p className="sr-only" role="status" aria-live="polite">
-        {mensajeCarrito}
+        {notificacion
+          ? `${notificacion.titulo}: ${notificacion.detalle}`
+          : ""}
       </p>
 
-        {abierto && mensajeCarrito && (
-          <div
-            data-toast="entering"
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none sm:bottom-28"
-          >
-            <div className="pointer-events-auto rounded-2xl border border-white/20 bg-zinc-900/90 backdrop-blur-md px-4 py-3 text-sm text-zinc-200 shadow-2xl shadow-black/80">
-              {mensajeCarrito}
+        {notificacion && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 sm:bottom-28">
+            <div
+              key={notificacion.id}
+              data-toast="entering"
+              className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-emerald-400/20 bg-zinc-900/95 px-4 py-3 text-left shadow-2xl shadow-black/80 backdrop-blur-md"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-white">
+                  {notificacion.titulo}
+                </p>
+                <p className="truncate text-xs text-zinc-400">
+                  {notificacion.detalle}
+                </p>
+              </div>
             </div>
           </div>
         )}

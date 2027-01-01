@@ -71,6 +71,10 @@ export function construirMensajePedido({ carrito, datosEntrega, total, esReserva
         item.acompañamiento
           ? `\n   🍚 Acompañamiento: ${item.acompañamiento}`
           : "";
+      // Para platos con guarnición obligatoria se muestra la opción elegida.
+      const detalleGuarnicion = item.guarnicion
+        ? `\n   🍚 Guarnición: ${item.guarnicion}`
+        : "";
       // Para platos con selección de carnes se muestra cuáles se eligieron.
       const detalleCarnes =
         Array.isArray(item.carnesSeleccionadas) && item.carnesSeleccionadas.length > 0
@@ -78,7 +82,7 @@ export function construirMensajePedido({ carrito, datosEntrega, total, esReserva
           : "";
       const detalleOpciones = esBebida
         ? detalleVariante
-        : `${detalleSabores}${detallePicante}${detalleVariante}${detalleExtras}${detalleSalsas}${detalleSalsasEstado}${detalleAcompañamiento}${detalleCarnes}`;
+        : `${detalleSabores}${detallePicante}${detalleVariante}${detalleExtras}${detalleSalsas}${detalleSalsasEstado}${detalleAcompañamiento}${detalleGuarnicion}${detalleCarnes}`;
       const subtotalItem = (
         Number(item.precioUnitario) * Number(item.cantidad)
       ).toFixed(2);

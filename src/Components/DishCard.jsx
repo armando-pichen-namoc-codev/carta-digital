@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Check,
   Citrus,
@@ -11,6 +11,7 @@ import {
   ChevronUp,
   Snowflake,
   Sparkles,
+  UtensilsCrossed,
 } from "lucide-react";
 import {
   EXTRAS,
@@ -18,6 +19,18 @@ import {
   SALSAS_POR_DEFECTO,
   incluyeSalsasPorDefecto,
 } from "../data/menuData";
+
+function BadgeDestacado({ texto }) {
+  const esEspecialidad = texto.toLowerCase().includes("especialidad");
+  const Icono = esEspecialidad ? Sparkles : Flame;
+
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold leading-none text-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.08)]">
+      <Icono aria-hidden="true" className="h-3 w-3" />
+      {texto}
+    </span>
+  );
+}
 
 function obtenerSaboresIniciales(plato, itemEnEdicion) {
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
@@ -89,7 +102,6 @@ function SelectorSabores({
   onSeleccionarSabor,
   maxSabores = 2,
 }) {
-  const idBase = useId();
   const cantidadSeleccionados = saboresSeleccionados.filter(Boolean).length;
   const puedeSeleccionarMas = cantidadSeleccionados < maxSabores;
 
@@ -219,6 +231,10 @@ function PersonalizacionPlato({
     plato.nombre !== "Caldo de gallina";
   const saboresDisponibles = Array.isArray(plato.sabores) ? plato.sabores : [];
   const permiteSabores = saboresDisponibles.length > 0 && maxSabores > 0;
+  const guarnicionesDisponibles = Array.isArray(plato.guarniciones)
+    ? plato.guarniciones
+    : [];
+  const permiteSeleccionarGuarnicion = guarnicionesDisponibles.length > 0;
   const extrasDisponibles = plato.nombre === "Aguadito"
     ? []
     : plato.nombre === "Caldo de gallina"
@@ -248,6 +264,12 @@ function PersonalizacionPlato({
     return salsasFiltradas.map((opcion) => opcion.id);
   });
   const [cantidad, setCantidad] = useState(itemEnEdicion?.cantidad || 1);
+  const [guarnicionSeleccionada, setGuarnicionSeleccionada] = useState(() => {
+    const guardada = itemEnEdicion?.guarnicion;
+    return guardada && guarnicionesDisponibles.includes(guardada)
+      ? guardada
+      : "";
+  });
 
   const picante = NIVELES_PICANTE[indicePicante];
   const esPlatoConPicante = plato.picante === true;
@@ -300,6 +322,10 @@ function PersonalizacionPlato({
   const saboresCompletos =
     !permiteSabores ||
     saboresSeleccionados.length > 0;
+  const guarnicionCompleta =
+    !permiteSeleccionarGuarnicion ||
+    guarnicionesDisponibles.includes(guarnicionSeleccionada);
+  const puedeAgregar = saboresCompletos && guarnicionCompleta;
 
   const alternarSalsaPorDefecto = (id) => {
     setSalsasPorDefectoIds((previos) =>
@@ -322,7 +348,7 @@ function PersonalizacionPlato({
       onPedidoBloqueado?.();
       return;
     }
-    if (!saboresCompletos) return;
+    if (!saboresCompletos || !guarnicionCompleta) return;
     const claveSalsas = ofreceSalsasPorDefecto
       ? `-${salsasPorDefectoIds.join(",")}`
       : "";
@@ -337,10 +363,14 @@ function PersonalizacionPlato({
     const claveVariante = varianteSeleccionada
       ? `-${varianteSeleccionada.id}`
       : "";
+    const claveGuarnicion =
+      permiteSeleccionarGuarnicion && guarnicionSeleccionada
+        ? `-guarnicion-${guarnicionesDisponibles.indexOf(guarnicionSeleccionada)}`
+        : "";
     const item = {
       cartItemId: esBebida
         ? `${plato.id}-bebida${varianteSeleccionada ? `-${varianteSeleccionada.id}` : ""}`
-        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}${claveVariante}`,
+        : `${plato.id}-${picanteFinal || "sin-picante"}${claveSabores}${claveSalsas}${claveExtras}${claveVariante}${claveGuarnicion}`,
       platoId: plato.id,
       categoria: plato.categoria,
       nombre: plato.nombre,
@@ -358,9 +388,15 @@ function PersonalizacionPlato({
       salsasIncluidas:
         plato.categoria === "Alitas Mixtas" ? salsasIncluidasSeleccionado : undefined,
       acompañamiento:
-        plato.categoria === "Alitas Mixtas" && plato.nombre !== "Alitas kaypi"
+        plato.categoria === "Alitas Mixtas" &&
+        plato.nombre !== "Alitas kaypi" &&
+        (plato.acompañamientoOpciones?.length > 0 || plato.acompañamiento) &&
+        acompañamientoSeleccionado
           ? acompañamientoSeleccionado
           : undefined,
+      guarnicion: permiteSeleccionarGuarnicion
+        ? guarnicionSeleccionada
+        : undefined,
       carnesSeleccionadas: permiteSeleccionarCarnes ? carnesSeleccionadas : undefined,
     };
 
@@ -590,6 +626,56 @@ function PersonalizacionPlato({
         </div>
       )}
 
+      {permiteSeleccionarGuarnicion && (
+        <fieldset className="min-w-0">
+          <legend className="mb-2.5 flex w-full items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <UtensilsCrossed
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-amber-400"
+            />
+            Guarnición
+            <span className="ml-auto rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold tracking-normal text-amber-300">
+              Elige 1
+            </span>
+          </legend>
+          <p className="mb-3 text-xs leading-relaxed text-zinc-400">
+            Elige obligatoriamente una guarnición para tu pedido.
+          </p>
+          <div
+            role="group"
+            aria-label="Selección de guarnición"
+            className="grid grid-cols-2 gap-2 sm:gap-2.5"
+          >
+            {guarnicionesDisponibles.map((opcion) => {
+              const seleccionada = guarnicionSeleccionada === opcion;
+              return (
+                <button
+                  key={opcion}
+                  type="button"
+                  aria-pressed={seleccionada}
+                  onClick={() => setGuarnicionSeleccionada(opcion)}
+                  className={`relative flex min-h-[4.5rem] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-3 text-center text-xs font-semibold leading-snug transition-colors duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+                    seleccionada
+                      ? "border-amber-400 bg-amber-400/15 text-white ring-2 ring-inset ring-amber-400/30"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-amber-400/60 hover:bg-amber-400/5"
+                  }`}
+                >
+                  {seleccionada && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-zinc-950 shadow-sm"
+                    >
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                  )}
+                  <span>{opcion}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {ofreceSalsasPorDefecto && (
         <fieldset className="min-w-0">
           <legend className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
@@ -809,16 +895,19 @@ function PersonalizacionPlato({
         <button
           type="button"
           onClick={handleAgregar}
-          aria-disabled={!saboresCompletos}
-          className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-600 sm:text-sm"
+          disabled={!puedeAgregar}
+          aria-disabled={!puedeAgregar}
+          className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-3 text-xs font-bold text-white shadow-lg shadow-red-950/40 transition duration-200 ease-out hover:bg-red-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-600 disabled:active:scale-100 sm:text-sm"
         >
           <ShoppingBag className="h-4 w-4 shrink-0" />
           <span className="truncate">
             {!saboresCompletos
               ? "Elige 2 sabores"
-              : itemEnEdicion
-                ? "Guardar cambios"
-                : "Agregar"}
+              : !guarnicionCompleta
+                ? "Elige tu guarnición"
+                : itemEnEdicion
+                  ? "Guardar cambios"
+                  : "Agregar"}
           </span>
           <span className="shrink-0 tabular-nums text-amber-400">
             S/ {subtotal.toFixed(2)}
@@ -1021,16 +1110,21 @@ export default function DishCard({
           className="group flex min-w-0 flex-1 cursor-pointer flex-col justify-between gap-2"
         >
           <div>
-            {plato.etiqueta && (
-              <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
-                <Flame className="h-3 w-3 fill-amber-400" />
-                {plato.etiqueta}
-              </span>
+            {(plato.destacado || plato.etiqueta) && (
+              <div className="mb-1 flex flex-wrap items-center gap-1.5">
+                {plato.destacado && <BadgeDestacado texto={plato.destacado} />}
+                {plato.etiqueta && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                    <Flame className="h-3 w-3 fill-amber-400" />
+                    {plato.etiqueta}
+                  </span>
+                )}
+              </div>
             )}
             <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-200 ease-out group-hover:text-amber-400 sm:text-base">
               {plato.nombre}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-400 line-clamp-2">
               {plato.descripcion}
             </p>
             {incluyeSalsasPorDefecto(plato) &&
@@ -1057,7 +1151,7 @@ export default function DishCard({
               }}
               aria-expanded={tarjetaExpandida}
               aria-controls={`personalizar-plato-${plato.id}`}
-              className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+              className="flex shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition duration-200 ease-out hover:bg-red-500 active:scale-95"
             >
               {tarjetaExpandida ? (
                 <ChevronUp aria-hidden="true" className="h-4 w-4" />
@@ -1106,21 +1200,26 @@ export default function DishCard({
 
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div>
-              {plato.etiqueta && (
-                <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
-                  <Flame className="h-3 w-3 fill-amber-400" />
-                  {plato.etiqueta}
-                </span>
-              )}
-              {plato.etiquetaExtra && (
-                <span className="mb-1.5 ml-1 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
-                  {plato.etiquetaExtra}
-                </span>
+              {(plato.destacado || plato.etiqueta || plato.etiquetaExtra) && (
+                <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                  {plato.destacado && <BadgeDestacado texto={plato.destacado} />}
+                  {plato.etiqueta && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                      <Flame className="h-3 w-3 fill-amber-400" />
+                      {plato.etiqueta}
+                    </span>
+                  )}
+                  {plato.etiquetaExtra && (
+                    <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-400">
+                      {plato.etiquetaExtra}
+                    </span>
+                  )}
+                </div>
               )}
               <h2 className="text-sm font-bold leading-snug text-white transition-colors duration-300 group-hover:text-amber-400 sm:text-base">
                 {plato.nombre}
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-300 line-clamp-2">
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400 line-clamp-2">
                 {plato.descripcion}
               </p>
               {tarjetaExpandida && permiteSabores && (
@@ -1154,7 +1253,7 @@ export default function DishCard({
                     onClick={manejarTogglePersonalizacion}
                     aria-expanded={tarjetaExpandida}
                     aria-controls={`personalizar-plato-${plato.id}`}
-                    className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors duration-200 ease-out hover:bg-red-500"
+                    className="flex cursor-pointer items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition duration-200 ease-out hover:bg-red-500 active:scale-95"
                   >
                     {tarjetaExpandida ? (
                       <ChevronUp aria-hidden="true" className="h-4 w-4" />
@@ -1236,7 +1335,7 @@ export default function DishCard({
             type="button"
             onClick={agregarBebida}
             aria-label={`${itemEnEdicion ? "Guardar cambios de" : "Agregar"} ${plato.nombre}`}
-            className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition-colors hover:bg-red-500 sm:text-sm"
+            className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm shadow-red-950/40 transition duration-200 ease-out hover:bg-red-500 active:scale-[0.98] sm:text-sm"
           >
             <ShoppingBag aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="truncate">

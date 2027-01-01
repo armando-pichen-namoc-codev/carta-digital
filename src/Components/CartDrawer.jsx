@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   X,
   Trash2,
@@ -18,7 +18,7 @@ import {
   Banknote,
   CreditCard,
 } from "lucide-react";
-import { INFO_LOCAL } from "../data/menuData";
+import { INFO_LOCAL, aplicaCostoTaper } from "../data/menuData";
 import { enviarPedidoWhatsApp } from "../Utils/whatsapp";
 import {
   MENSAJE_CERRADO,
@@ -37,7 +37,17 @@ const METODOS_PAGO = [
   { id: "Efectivo", label: "Efectivo", icon: Banknote },
   { id: "POS / Tarjeta", label: "POS / Tarjeta", icon: CreditCard },
 ];
-export default function CartDrawer({
+export default function CartDrawer(props) {
+  // Al cerrar o abrir el cajón se reinicia el formulario (al remontar).
+  return (
+    <CartDrawerContenido
+      key={props.isOpen ? "abierto" : "cerrado"}
+      {...props}
+    />
+  );
+}
+
+function CartDrawerContenido({
   isOpen,
   inline = false,
   onClose,
@@ -62,22 +72,6 @@ export default function CartDrawer({
   const [mensajeError, setMensajeError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [modoReserva, setModoReserva] = useState(false);
-  // Reset del formulario cuando el cajón se cierra.
-  useEffect(() => {
-    if (!isOpen) {
-      setNombreCliente("");
-      setNumeroMesa("");
-      setDireccion("");
-      setUbicacionActual(null);
-      setTipoEntrega("Mesa");
-      setMetodoPago("Yape");
-      setMontoEfectivo("");
-      setErrores({});
-      setMensajeError("");
-      setErrorUbicacion("");
-      setModoReserva(false);
-    }
-  }, [isOpen]);
 
   const total = carrito.reduce(
     (suma, item) => suma + item.precioUnitario * item.cantidad,
@@ -85,10 +79,9 @@ export default function CartDrawer({
   );
   const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
 
-  // Aguadito y bebidas no generan costo de taper (S/ 1 por cada taper).
-  const itemsConTaper = carrito.filter(
-    (item) => item.nombre !== "Aguadito" && item.platoId !== 78 && item.categoria !== "Bebidas"
-  );
+  // El táper (S/ 1 por cada uno) aplica a todos los platos,
+  // excepto aguaditos y bebidas/gaseosas.
+  const itemsConTaper = carrito.filter(aplicaCostoTaper);
   const totalItemsConTaper = itemsConTaper.reduce(
     (suma, item) => suma + item.cantidad,
     0
@@ -513,6 +506,9 @@ export default function CartDrawer({
                                 <p>Sabores: {item.sabores.join(" + ")}</p>
                               )}
                               {item.picante && <p>{item.picante}</p>}
+                              {item.guarnicion && (
+                                <p>Guarnición: {item.guarnicion}</p>
+                              )}
                               {item.extras?.length > 0 && (
                                 <p>
                                   Extras:{" "}

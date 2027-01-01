@@ -167,7 +167,29 @@ export const SALSAS_POR_DEFECTO = [
 // Todas las comidas de la carta incluyen estas salsas gratis
 // (las bebidas no).
 export function incluyeSalsasPorDefecto(plato) {
-  return plato.categoria !== "Bebidas";
+  if (typeof plato?.incluyeSalsasPorDefecto === "boolean") {
+    return plato.incluyeSalsasPorDefecto;
+  }
+  return plato?.categoria !== "Bebidas";
+}
+
+// El costo de táper (+ S/ 1.00) aplica a todos los platos, excepto
+// aguaditos y bebidas/gaseosas.
+export function aplicaCostoTaper(item) {
+  const nombre = normalizarSlug(item?.nombre || "");
+  const categoria = normalizarSlug(item?.categoria || "");
+  const grupo = normalizarSlug(item?.grupoBebida || "");
+
+  const esAguadito =
+    nombre.includes("aguadito") || categoria.includes("aguadito");
+  const esBebidaOGaseosa =
+    categoria.includes("bebida") ||
+    categoria.includes("gaseosa") ||
+    grupo.includes("bebida") ||
+    grupo.includes("gaseosa") ||
+    nombre.includes("gaseosa");
+
+  return !esAguadito && !esBebidaOGaseosa;
 }
 
 // 4. La lista de platos (cada plato va entre llaves { })
@@ -178,7 +200,8 @@ export const PLATOS = [
     nombre: "Combinado con pollo",
     categoria: "Combinados",
     precio: 12.0,
-    descripcion: "Pollo salteado al wok con salteado de verduras con arroz chaufa.",
+    descripcion:
+      "Porción de arroz chaufa + pollo con verduras salteadas al wok con fideos.",
     imagen: combinadoConPolloImage,
   },
   {
@@ -186,7 +209,8 @@ export const PLATOS = [
     nombre: "Combinado con carne",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Pollo con verduras y fideos salteados al wok más porción de chaufa.",
+    descripcion:
+      "Porción de arroz chaufa + carne con verduras salteadas al wok con fideos.",
     imagen: null,
   },
   {
@@ -194,7 +218,8 @@ export const PLATOS = [
     nombre: "Combinado con chancho",
     categoria: "Combinados",
     precio: 13.0,
-    descripcion: "Pollo con verduras y fideos salteados al wok más porción de chaufa.",
+    descripcion:
+      "Porción de arroz chaufa + chancho con verduras salteadas al wok con fideos.",
     imagen: null,
   },
   {
@@ -210,7 +235,8 @@ export const PLATOS = [
     nombre: "Combinado mixto",
     categoria: "Combinados",
     precio: 15.0,
-    descripcion: "Mezcla de carnes (pollo, carne de res y chancho) al wok con arroz chaufa.",
+    descripcion:
+      "Porción de arroz chaufa + pollo, carne y chancho con verduras salteadas al wok con fideos.",
     imagen: null,
     carnesOpciones: ["Pollo", "Res", "Chancho"],
     carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
@@ -220,7 +246,8 @@ export const PLATOS = [
     nombre: "Combinado especial",
     categoria: "Combinados",
     precio: 16.0,
-    descripcion: "Combinado oriental con arroz chaufa, carnes (pollo, carne de res y chancho) y langostino.",
+    descripcion:
+      "Porción de arroz chaufa + pollo, carne, chancho y langostino con verduras salteadas al wok con fideos.",
     imagen: null,
     carnesOpciones: ["Pollo", "Res", "Chancho"],
     carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
@@ -346,8 +373,10 @@ export const PLATOS = [
     nombre: "Tallarín 40 x 40",
     categoria: "Tallarines",
     precio: 18.0,
-    descripcion: "Tallarín salteado al wok con pollo, carne de res, langostino y una alita kaypi.",
+    descripcion:
+      "Tallarín saltado al wok con pollo, carne, chancho, langostino y una alita kaypi.",
     imagen: null,
+    destacado: "Más pedido",
   },
   {
     id: 21,
@@ -364,7 +393,8 @@ export const PLATOS = [
     nombre: "Aeropuerto de pollo",
     categoria: "Aeropuertos",
     precio: 12.0,
-    descripcion: "Arroz chaufa al wok con pollo, huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con pollo más frejol chino y fideos.",
     imagen: aeropuertoDePolloImage,
   },
   {
@@ -372,7 +402,8 @@ export const PLATOS = [
     nombre: "Aeropuerto de carne",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con carne, huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con carne más frejol chino y fideos.",
     imagen: null,
   },
   {
@@ -380,7 +411,8 @@ export const PLATOS = [
     nombre: "Aeropuerto con chancho",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con chancho, huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con chancho más frejol chino y fideos.",
     imagen: null,
   },
   {
@@ -388,7 +420,8 @@ export const PLATOS = [
     nombre: "Aeropuerto con langostino",
     categoria: "Aeropuertos",
     precio: 13.0,
-    descripcion: "Arroz chaufa al wok con langostino, huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con langostino más frejol chino y fideos.",
     imagen: null,
   },
   {
@@ -396,7 +429,8 @@ export const PLATOS = [
     nombre: "Aeropuerto con pollo + dos alitas",
     categoria: "Aeropuertos",
     precio: 14.0,
-    descripcion: "Arroz chaufa al wok con pollo, huevo y dos alitas.",
+    descripcion:
+      "Arroz chaufa salteado al wok con pollo más dos alitas kaypi más frejol chino y fideos.",
     imagen: null,
   },
   {
@@ -404,7 +438,8 @@ export const PLATOS = [
     nombre: "Aeropuerto mixto",
     categoria: "Aeropuertos",
     precio: 15.0,
-    descripcion: "Arroz chaufa al wok con carnes (pollo, carne de res y chancho) y huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con pollo, carne y chancho más frejol chino y fideos.",
     imagen: null,
   },
   {
@@ -412,7 +447,8 @@ export const PLATOS = [
     nombre: "Aeropuerto especial",
     categoria: "Aeropuertos",
     precio: 16.0,
-    descripcion: "Arroz chaufa al wok con carnes (pollo, carne de res y chancho), langostino y huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con pollo, carne, chancho y langostino más frejol chino y fideos.",
     imagen: null,
     carnesOpciones: ["Pollo", "Res", "Chancho"],
     carnesSeleccionadasPorDefecto: ["Pollo", "Res", "Chancho"],
@@ -422,8 +458,10 @@ export const PLATOS = [
     nombre: "Aeropuerto premium",
     categoria: "Aeropuertos",
     precio: 20.0,
-    descripcion: "Arroz chaufa al wok premium con carnes seleccionadas, huevo.",
+    descripcion:
+      "Arroz chaufa salteado al wok con pollo, carne, chancho y langostino más frejol chino y fideos + plátano frito + una alita kaypi.",
     imagen: null,
+    destacado: "Especialidad",
   },
 
   // ── SOPAS ───────────────────────────────────────────────────
@@ -570,7 +608,7 @@ export const PLATOS = [
     etiquetaVariantes: "Porción de",
     variantes: [
       { id: "media-docena", nombre: "Media docena", precio: 12.0, porDefecto: true },
-      { id: "docena", nombre: "Una docena", precio: 22.0 },
+      { id: "docena", nombre: "Una docena", precio: 24.0 },
     ],
   },
   {
@@ -696,6 +734,19 @@ export const PLATOS = [
     acompañamiento: "Arroz chaufa",
     acompañamientoOpciones: ["Arroz chaufa", "Papas fritas"],
   },
+  {
+    id: 80,
+    nombre: "Alitas Kaypi (con guarnición)",
+    categoria: "Alitas Mixtas",
+    precio: 15.0,
+    descripcion:
+      "Alitas kaypi de la casa acompañadas de la guarnición de tu elección: porción de chaufa o porción de papa.",
+    imagen: alitasKaypiImage,
+    guarniciones: ["Porción de Chaufa", "Porción de Papa"],
+    salsasIncluidas: true,
+    incluyeSalsasPorDefecto: true,
+    destacado: "Más pedido",
+  },
 
   // ── POLLO A LA BRASA ────────────────────────────────────────
   {
@@ -726,7 +777,7 @@ export const PLATOS = [
     id: 55,
     nombre: "1 pollo",
     categoria: "Pollo a la Brasa",
-    precio: 50.0,
+    precio: 55.0,
     descripcion: "Pollo a la brasa entero al estilo de la casa.",
     imagen: null,
   },
@@ -743,10 +794,11 @@ export const PLATOS = [
     id: 57,
     nombre: "Mostro de cuarto",
     categoria: "Pollo a la Brasa",
-    precio: 16.0,
+    precio: 17.0,
     descripcion:
       "Mostro con 1/4 de pollo a la brasa, arroz chaufa y papas fritas.",
     imagen: null,
+    destacado: "Más pedido",
   },
   {
     id: 58,
@@ -780,7 +832,8 @@ export const PLATOS = [
     nombre: "Pollo con tamarindo",
     categoria: "Platos Dulces",
     precio: 15.0,
-    descripcion: "Pollo salteado en salsa dulce de tamarindo.",
+    descripcion:
+      "Pollo salteado en salsa dulce de tamarindo + porción de arroz chaufa.",
     imagen: polloConTamarindoImage,
   },
   {
@@ -788,7 +841,8 @@ export const PLATOS = [
     nombre: "Tipakay",
     categoria: "Platos Dulces",
     precio: 16.0,
-    descripcion: "Pollo crocante en salsa dulce tipakay.",
+    descripcion:
+      "Pollo crocante en salsa dulce tipakay + porción de arroz chaufa.",
     imagen: null,
   },
   {
@@ -796,7 +850,8 @@ export const PLATOS = [
     nombre: "Pollo crunch con piña y durazno",
     categoria: "Platos Dulces",
     precio: 17.0,
-    descripcion: "Pollo crocante en salsa dulce de piña y durazno.",
+    descripcion:
+      "Pollo crocante en salsa dulce de piña y durazno + porción de arroz chaufa.",
     imagen: null,
   },
   {
@@ -804,8 +859,10 @@ export const PLATOS = [
     nombre: "Kam lu wantan",
     categoria: "Platos Dulces",
     precio: 20.0,
-    descripcion: "Wantanes crocantes bañados en salsa agridulce de la casa.",
+    descripcion:
+      "1/2 docena de wantanes + pollo crunch, carne crunch, chancho crunch y dos alitas kaypi en salsa de tamarindo con piña y durazno + porción de arroz chaufa.",
     imagen: null,
+    destacado: "Especialidad",
   },
 
   // ── ENTRADAS ────────────────────────────────────────────────

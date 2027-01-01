@@ -26,7 +26,7 @@ export default function DishSearch({
   };
 
   return (
-    <section className="relative z-10 mb-7">
+    <section className="relative z-10 mb-5">
       <label
         htmlFor="buscar-platos"
         className="mb-2 block text-sm font-bold text-white sm:text-base"
@@ -34,7 +34,7 @@ export default function DishSearch({
         ¿Qué se te antoja hoy?
       </label>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-orange-500" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-amber-400" />
         <input
           id="buscar-platos"
           type="text"
@@ -66,8 +66,8 @@ export default function DishSearch({
           aria-autocomplete="list"
           aria-expanded={Boolean(busqueda.trim()) && !sugerenciasDescartadas}
           aria-controls="sugerencias-busqueda"
-          placeholder="Busca chaufa, alitas, lomo saltado..."
-          className="w-full rounded-2xl border border-zinc-800 bg-zinc-900 py-4 pl-12 pr-12 text-sm text-white shadow-lg shadow-black/10 transition placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 sm:text-base"
+          placeholder="Busca por plato o ingrediente..."
+          className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/95 py-3.5 pl-11 pr-12 text-sm text-white shadow-lg shadow-black/20 backdrop-blur-sm transition placeholder:text-zinc-500 focus:border-amber-400/70 focus:outline-none focus:ring-2 focus:ring-amber-400/15 sm:text-base"
         />
         {busqueda && (
           <button
@@ -77,7 +77,8 @@ export default function DishSearch({
               setSugerenciasDescartadas(false);
             }}
             aria-label="Limpiar búsqueda"
-            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+            title="Limpiar búsqueda"
+            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white active:scale-90"
           >
             <X className="h-4 w-4" />
           </button>
@@ -158,8 +159,9 @@ export default function DishSearch({
                   </span>
                   .
                 </p>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Prueba buscando por:
+                <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                  Prueba con otro nombre o ingrediente, o elige una búsqueda
+                  rápida:
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {BUSQUEDAS_RAPIDAS.map((atajo) => (
