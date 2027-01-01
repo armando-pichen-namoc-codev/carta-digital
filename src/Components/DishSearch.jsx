@@ -34,7 +34,7 @@ export default function DishSearch({
         ¿Qué se te antoja hoy?
       </label>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-amber-400" />
+        <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-amber-400" />
         <input
           id="buscar-platos"
           type="text"
@@ -78,7 +78,7 @@ export default function DishSearch({
             }}
             aria-label="Limpiar búsqueda"
             title="Limpiar búsqueda"
-            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white active:scale-90"
+            className="absolute right-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white active:scale-90"
           >
             <X className="h-4 w-4" />
           </button>
